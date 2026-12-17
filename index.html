@@ -282,9 +282,9 @@ const nm=mo=>mo.boss?mo.n:'the '+mo.n;
 function msg(t,c=''){R.log.unshift([t,c]);R.log.length=Math.min(R.log.length,7)}
 const tile=(x,y)=>x<0||y<0||x>=W||y>=H?1:R.m[y*W+x];
 const monAt=(x,y)=>R.mons.find(m=>m.x==x&&m.y==y);
-function newRun(){const u=k=>S.up[k]||0;
+function newRun(sf){const u=k=>S.up[k]||0;sf=typeof sf=='number'?sf:1;
  CAMP=null;fit();$('mm').hidden=false;$('hint').hidden=true;PN=0;
- R={fl:0,gold:0,kills:0,log:[],over:0,cd:0,used9:0,sp:0,sk:{},feet:0,arts:[],hc:0,p:{x:0,y:0,mhp:30+8*u('hp'),ba:5+u('atk'),bd:1+u('def'),lv:1,xp:0,pot:1+u('pot'),emb:1,sight:4+u('lan'),eq:{},bag:[],steps:0}};
+ R={fl:sf-1,gold:0,kills:0,log:[],over:0,cd:0,used9:0,sp:0,sk:{},feet:0,arts:[],hc:0,p:{x:0,y:0,mhp:30+8*u('hp'),ba:5+u('atk'),bd:1+u('def'),lv:1,xp:0,pot:1+u('pot'),emb:1,sight:4+u('lan'),eq:{},bag:[],steps:0}};
  for(const a of S.eqa)if(S.arts.includes(a))R.p.eq[AR[a].sl]=artItem(a);
  R.p.hp=M();$('ov').hidden=true;descend()}
 function descend(){stopTravel();R.fl++;R.feet=0;S.best=Math.max(S.best,R.fl);save();gen(R.fl);
@@ -520,8 +520,8 @@ function interact(id){stopTravel();if(id=='cave')diveCard();else if(id=='shop')s
  else if(id=='cat'){PN='cat';const o=$('ov');o.innerHTML=`<div class="card"><h2>${pick(MTIT)}</h2><p>"${pick(HINTS)}"</p><div class="btns2"><button class="main" id="cx">...okay, Midnight</button></div></div>`;o.hidden=false;$('cx').onclick=closePanel;$('cx').focus()}
  else{$('hint').hidden=false;$('hint').textContent='Campfire: cozy, but too hot to nap in.'}}
 function diveCard(){PN='dive';const o=$('ov');
- o.innerHTML=`<div class="card"><h2>Into the Cat-acombs?</h2><p>${S.eqa.length?'Starting with: '+S.eqa.map(a=>AR[a].n+' (rank '+rk(a)+')').join(', ')+'.':'You are not starting with any artifacts.'+(S.arts.length?' The trophy windowsill lets you pick.':'')}</p><p class="mut">Fish stash: ${S.bank} · Deepest floor: ${S.best||'none yet'} · Save slot ${SLOT}</p><div class="btns2"><button class="main" id="go">Pounce in</button><button id="cx">Not yet</button></div></div>`;
- o.hidden=false;$('go').onclick=newRun;$('cx').onclick=closePanel;$('go').focus()}
+ o.innerHTML=`<div class="card"><h2>Into the Cat-acombs?</h2><p>${S.eqa.length?'Starting with: '+S.eqa.map(a=>AR[a].n+' (rank '+rk(a)+')').join(', ')+'.':'You are not starting with any artifacts.'+(S.arts.length?' The trophy windowsill lets you pick.':'')}</p><p class="mut">Fish stash: ${S.bank} · Deepest floor: ${S.best||'none yet'} · Save slot ${SLOT}</p>${S.best>=11?`<p class="mut">Shortcuts unlocked: start deeper at level 1, with only your artifacts.</p>`:''}<div class="btns2"><button class="main" id="go">Pounce in${S.best>=11?' (floor 1)':''}</button>${[11,21].filter(f=>S.best>=f).map(f=>`<button data-f="${f}">Start at floor ${f}</button>`).join('')}<button id="cx">Not yet</button></div></div>`;
+ o.hidden=false;$('go').onclick=()=>newRun(1);o.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>newRun(+b.dataset.f));$('cx').onclick=closePanel;$('go').focus()}
 function panelOpen(html,focus,id){const o=$('ov'),old=PN==id&&o.querySelector('.card'),sc=old?old.scrollTop:0;PN=id;o.innerHTML=html;o.hidden=false;o.querySelector('.card').scrollTop=sc;$('cx').onclick=closePanel;const f=focus&&o.querySelector(focus);(f&&!f.disabled?f:$('cx')).focus({preventScroll:true});$('bk').textContent=S.bank}
 function shopPanel(focus){
  panelOpen(`<div class="card"><div class="hd"><h2>Old Tom's fish stall</h2><button id="cx">Close</button></div><p class="mut">"Best upgrades this side of the litter box." Fish stash: <b style="color:var(--gold)">${S.bank}</b></p>
