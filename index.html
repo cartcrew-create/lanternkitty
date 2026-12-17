@@ -42,7 +42,7 @@
 :root{color-scheme:dark;--bg:#1a1024;--pan:#2a1a3a;--line:#46305e;--ink:#f1e9ff;--dim:#b7a6cc;--moss:#7fcf8a;--acc:#ff5fa2;--gold:#ffd23f;--tab:#f39a3d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(120% 80% at 50% 0,#33204a,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,h3,button,.px{font-family:"KDig","Pixelify Sans",system-ui,sans-serif}
+h1,h2,h3,button,.px{font-family:"KDig","Pixelify Sans",system-ui,sans-serif;font-variant-ligatures:none}
 header{max-width:1240px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
 h1{font-size:44px;line-height:1.05;margin:0;color:var(--tab)}
 header p{margin:0;color:var(--dim)}
@@ -137,10 +137,11 @@ details{margin-top:14px;color:var(--dim);font-size:15px}summary{cursor:pointer;c
 <script>
 {
 const $=id=>document.getElementById(id),ri=n=>Math.floor(Math.random()*n),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[ri(a.length)],cap=s=>s[0].toUpperCase()+s.slice(1);
-const DEF=()=>({bank:0,up:{},best:0,wins:0,arts:[],bring:[]}),SKEY=n=>'lanternkitty-slot'+n;let SLOT=1,S=DEF();
+const DEF=()=>({bank:0,up:{},best:0,wins:0,arts:[],eqa:[],rk:{}}),SKEY=n=>'lanternkitty-slot'+n;let SLOT=1,S=DEF();
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 try{if(!localStorage.getItem(SKEY(1))&&localStorage.getItem('lanternfall-v1'))localStorage.setItem(SKEY(1),localStorage.getItem('lanternfall-v1'))}catch(e){}
-function load(n){SLOT=n;S=Object.assign(DEF(),rd(SKEY(n))||{});S.arts=S.arts||[];S.bring=(S.bring||[]).filter(a=>S.arts.includes(a))}
+function load(n){SLOT=n;S=Object.assign(DEF(),rd(SKEY(n))||{});S.arts=(S.arts||[]).filter(a=>AR[a]);S.rk=S.rk||{};if(S.up.emb){S.up.crit=(S.up.crit||0)+S.up.emb;delete S.up.emb}
+ if(S.bring){for(const a of S.bring)if(S.arts.includes(a)&&!S.eqa.some(b=>AR[b].sl==AR[a].sl))S.eqa.push(a);delete S.bring}S.eqa=S.eqa.filter(a=>S.arts.includes(a))}
 const save=()=>{try{localStorage.setItem(SKEY(SLOT),JSON.stringify(S))}catch(e){}};
 const PAL={h:'#7a4bb8',s:'#f2c79b',c:'#2f9f8f',y:'#ffd23f',b:'#6b4226',w:'#f4f0e8',k:'#2a2233',r:'#e8344e',o:'#f39a3d',g:'#5fcf5f',e:'#ff5fa2',G:'#9ff07a',p:'#ff8fb0'};
 const SH={
@@ -166,6 +167,17 @@ a_bowl:['........','...ee...','.wwwwww.','ywwwwwwy','yyyyyyyy','.yeyeyy.','..yyy
 a_shadow:['.h.h....','........','h.h.h...','........','.hhh....','hhhhh...','.hhh....','........'],
 a_sun:['...w....','..wyw...','.wyyyw..','wyyyyyw.','.wyyyw..','..wyw...','...w....','........'],
 a_hair:['........','..kkkk..','.kkokkk.','kkkkokkk','kkokkkkk','.kkkkok.','..kkkk..','........'],
+a_splint:['.......b','......bb','.....bob','....bob.','...bob..','..bob...','.bb.....','b.......'],
+a_cap:['...yy...','..yyyy..','...hh...','..hhhh..','.hhhhhh.','hhhhhhhh','wwwwwwww','........'],
+a_sweat:['........','.rr..rr.','rrrrrrrr','rrwwwwrr','.rrrrrr.','.rwwwwr.','.rrrrrr.','........'],
+a_tux:['........','.kk..kk.','kkkwwkkk','kkkrrkkk','.kkwwkk.','.kkwwkk.','.kkwwkk.','........'],
+a_velv:['........','.hh.....','hhhh.hh.','hhhhhhhh','hhhhhhhh','.hhhhhh.','.wwwwww.','........'],
+a_beans:['.e.e.e..','.e.e.e..','........','..eee...','.eeeee..','.eeeee..','..eee...','........'],
+a_butter:['........','........','..wwww..','.yyyyyy.','yyyyyyyy','yyyyyyyw','.yyyyyy.','........'],
+a_pounce:['........','..gg....','..gg....','..gg....','..gggg..','.ggggggg','.wwwwwww','........'],
+a_zoom:['..rw....','..wr....','..rw....','..wr....','..rwrw..','.wrwrwr.','.rrrrrr.','........'],
+a_jingle:['...y....','..yyy...','.yyyyy..','.yyyyy..','yyyyyyy.','yyykyyy.','...k....','........'],
+a_tag:['...k....','..k.k...','...k....','.yyyyy..','yyywyyy.','yyyyyyy.','.yyyyy..','........'],
 art:['...y....','..yey...','.yeeey..','yeeweey.','.yeeey..','..yey...','...y....','........'],
 weapon:['......ww','.....ww.','....ww..','.y.ww...','..yw....','..by....','.b..y...','b.......'],
 helmet:['........','..wwww..','.wccccw.','.cccccc.','.cc..cc.','.c....c.','........','........'],
@@ -196,20 +208,33 @@ const BOSSES={
 30:{n:'The Vacuum King',s:'vac',c:{k:'#5a2a7a',r:'#ff2a2a'},hp:4.5,at:1.6,df:1.5,v:'tries to vacuum up',intro:'Floor 30. A terrible whirring fills the air. The Vacuum King awakens, and behind it glows the Legendary Red Dot!'}};
 for(const b of Object.values(BOSSES))b.img=mk(SH[b.s],b.c);
 const UP=[{id:'hp',n:'Nine Lives',d:'+8 max health',b:20},{id:'atk',n:'Sharp Claws',d:'+1 attack',b:25},{id:'def',n:'Fluffy Coat',d:'+1 defense',b:25},
-{id:'pot',n:'Milk Stash',d:'+1 starting milk',b:30,max:5},{id:'emb',n:'Yarn Basket',d:'+1 starting yarn ball',b:60,max:3},{id:'lan',n:'Cat-eye Lantern',d:'+1 sight range',b:80,max:3}];
+{id:'pot',n:'Milk Stash',d:'+1 starting milk',b:30,max:5},{id:'crit',n:'Lucky Paws',d:'+4% crit chance',b:60,max:3},{id:'lan',n:'Cat-eye Lantern',d:'+1 sight range',b:80,max:3}];
 const cost=u=>Math.round(u.b*(1+(S.up[u.id]||0))**1.6);
 const ARTS=[
-{id:'whisk',n:'Golden Whisker',d:'Reveals the stairs on every floor.',s:{}},
-{id:'laser',n:'Laser Pointer',d:'+15% crit chance.',s:{crit:15}},
-{id:'nip',n:'Catnip Pouch',d:'Heal 3 more every 5 steps.',s:{regen:3}},
-{id:'nine',n:'Ninth Life',d:'Once per run, survive a blow that would knock you out.',s:{}},
-{id:'fishf',n:'Fish-Finder Charm',d:'+50% fish found.',s:{gold:50}},
-{id:'box',n:'Cardboard Fortress',d:'+5 defense. If it fits, it sits.',s:{def:5}},
-{id:'bowl',n:'Bottomless Milk Bowl',d:'Milk heals 60% more.',s:{potion:60}},
-{id:'shadow',n:'Shadow Paws',d:'+15% dodge.',s:{dodge:15}},
-{id:'sun',n:'Sunbeam Shard',d:'+2 sight range.',s:{sight:2}},
-{id:'hair',n:'Hairball of Fury',d:'+3 attack and 8 thorns damage.',s:{atk:3,thorns:8}}];
-const AR=Object.fromEntries(ARTS.map(a=>[a.id,a]));
+{id:'hair',sl:'weapon',n:'Hairball of Fury',d:'Spiky claws: hits back when you get hit.',s:{atk:3,thorns:4},g:{atk:1.2,thorns:1.5}},
+{id:'laser',sl:'weapon',n:'Laser Pointer',d:'Pin-point claws with a high crit chance.',s:{atk:2,crit:12},g:{atk:1,crit:1.5}},
+{id:'splint',sl:'weapon',n:'Scratching Post Splinter',d:'Every third scratch does double damage.',s:{atk:3},g:{atk:1.3}},
+{id:'whisk',sl:'helmet',n:'Golden Whisker',d:'Reveals the stairs on every floor.',s:{def:1,sight:1},g:{def:.6,gold:4}},
+{id:'sun',sl:'helmet',n:'Sunbeam Shard',d:'Lights up the dark around you.',s:{def:1,sight:2},g:{def:.7}},
+{id:'cap',sl:'helmet',n:'Thinking Cap',d:'You learn faster: bonus experience.',s:{def:1,xp:25},g:{def:.5,xp:5}},
+{id:'box',sl:'armor',n:'Cardboard Fortress',d:'If it fits, it sits. Lots of defense.',s:{def:5},g:{def:1.5}},
+{id:'sweat',sl:'armor',n:'Cozy Sweater',d:'Resting (R) heals you.',s:{def:2,rest:3},g:{def:.8,rest:1}},
+{id:'tux',sl:'armor',n:'Tuxedo',d:'Dressed to impress: more fish and defense.',s:{def:2,gold:25},g:{def:.8,gold:6}},
+{id:'velv',sl:'gloves',n:'Velvet Mittens',d:'Your first hit on each foe is always a crit.',s:{atk:1,velv:1},g:{atk:.6,crit:1}},
+{id:'beans',sl:'gloves',n:'Toe Beans of Doom',d:'Squishy, deadly beans: attack and double strikes.',s:{atk:3,dbl:5},g:{atk:1,dbl:.8}},
+{id:'butter',sl:'gloves',n:'Butter Paws',d:'Too slippery to catch: dodge.',s:{dodge:8},g:{dodge:1.2}},
+{id:'shadow',sl:'boots',n:'Shadow Paws',d:'Silent steps: dodge and defense.',s:{dodge:10,def:1},g:{dodge:.8,def:.5}},
+{id:'pounce',sl:'boots',n:'Pounce Boots',d:'Your first attack on each foe does bonus damage.',s:{def:1,pnc:100},g:{def:.4,pnc:15}},
+{id:'zoom',sl:'boots',n:'Zoomie Socks',d:'Meow recharges faster.',s:{def:1,mcd:3},g:{def:.4,mcd:.34}},
+{id:'fishf',sl:'ring',n:'Fish-Finder Charm',d:'Find a lot more fish.',s:{gold:50},g:{gold:10}},
+{id:'nine',sl:'ring',n:'Ninth Life',d:'Once per run, survive a blow that would knock you out.',s:{hp:5},g:{hp:4}},
+{id:'jingle',sl:'ring',n:'Jingle of Fear',d:'Your meow scares foes for longer.',s:{hp:3,scare:2},g:{hp:3,scare:.2}},
+{id:'bowl',sl:'amulet',n:'Bottomless Milk Bowl',d:'Milk heals a lot more.',s:{hp:5,potion:60},g:{hp:3,potion:10}},
+{id:'nip',sl:'amulet',n:'Catnip Pouch',d:'Heals you as you walk.',s:{hp:5,regen:3},g:{hp:3,regen:.6}},
+{id:'tag',sl:'amulet',n:'Name Tag of Destiny',d:'Chests have a chance to be one tier better.',s:{hp:5,chest:15},g:{hp:3,chest:3}}];
+const AR=Object.fromEntries(ARTS.map(a=>[a.id,a])),AMAX=10,rk=id=>S.rk[id]||1,acost=id=>25*rk(id)*(rk(id)+1);
+const astats=(id,r=rk(id))=>{const a=AR[id],o={};for(const k of new Set([...Object.keys(a.s),...Object.keys(a.g)]))o[k]=Math.floor((a.s[k]||0)+(a.g[k]||0)*(r-1));return o};
+const artItem=id=>({k:'item',slot:AR[id].sl,rar:4,art:id,base:{},mods:astats(id),fl:0,set:null,n:AR[id].n});
 const SK=[
 {id:'sharp',b:0,n:'Sharp Swipes',d:'+2 attack per rank.',max:3,s:{atk:2}},
 {id:'pounce',b:0,n:'Pounce',d:'+5% crit chance per rank.',max:3,s:{crit:5}},
@@ -235,8 +260,8 @@ helmet:['Paper bag','Cardboard box hat','Fish bowl helm','Tin can helm','Crystal
 boots:['Socks','Fuzzy slippers','Paw-dded boots','Runed booties','Crystal treads','Star slippers'],ring:['Jingle bell','Silver bell','Gold bell','Runed bell','Crystal bell','Star bell'],amulet:['String collar','Leather collar','Silver collar','Gold collar','Runed collar','Crystal collar']};
 const BASE={weapon:['atk',.7,1],armor:['def',.5,1],helmet:['def',.25,1],gloves:['atk',.25,1],boots:['def',.2,1],amulet:['hp',1.5,5]};
 const MODS={atk:[1,.25,'Claw-some'],def:[1,.2,'Fur-tified'],hp:[5,1.5,'Nine-lived'],crit:[3,.3,'Pounce-y'],ls:[3,.2,'Vam-purr-ic'],dodge:[3,.25,'Purr-kour'],thorns:[1,.5,'Hiss-y'],regen:[1,.1,'Nap-time'],gold:[10,1.5,'Fishy'],potion:[15,2,"Milk-lover's"],sight:[1,0,'Whisker-wise']};
-const LBL={atk:'Attack',def:'Defense',hp:'Max health',crit:'Crit chance %',ls:'Life steal %',dodge:'Dodge %',thorns:'Thorns damage',regen:'Heal every 5 steps',gold:'Fish find %',potion:'Milk strength %',sight:'Sight range',dbl:'Double strike %'};
-const RAR=['Common','Magic','Rare','Legendary'],RC=['#c9c2d6','#6fb3ff','#ffd23f','#ff5fa2'],LEG=['Purr-fect','Meow-gnificent','Cat-aclysmic','Fur-midable','Claw-ssic','Hiss-toric'];
+const LBL={atk:'Attack',def:'Defense',hp:'Max health',crit:'Crit chance %',ls:'Life steal %',dodge:'Dodge %',thorns:'Thorns damage',regen:'Heal every 5 steps',gold:'Fish find %',potion:'Milk strength %',sight:'Sight range',dbl:'Double strike %',xp:'Bonus experience %',rest:'Heal when resting',pnc:'First strike bonus %',mcd:'Faster meow (turns)',scare:'Longer meow scare (turns)',chest:'Chest upgrade chance %'};
+const RAR=['Common','Magic','Rare','Legendary','Artifact'],RC=['#c9c2d6','#6fb3ff','#ffd23f','#ff5fa2','#ff9a3d'],LEG=['Purr-fect','Meow-gnificent','Cat-aclysmic','Fur-midable','Claw-ssic','Hiss-toric'];
 function item(fl,minR=0){const slot=SLOTS[ri(7)],r=Math.random();let rar=r<Math.min(.08,.005+fl*.003)?3:r<.06+fl*.012?2:r<.4+fl*.01?1:0;rar=Math.max(rar,minR);if(!BASE[slot]&&!rar)rar=1;
  const base={},mods={};if(BASE[slot]){const[k,b,a]=BASE[slot];base[k]=Math.max(1,Math.round(a+fl*b)+ri(3))}
  const keys=Object.keys(MODS).sort(()=>Math.random()-.5).slice(0,[0,1,2+ri(2),4][rar]);
@@ -247,17 +272,18 @@ function item(fl,minR=0){const slot=SLOTS[ri(7)],r=Math.random();let rar=r<Math.
 const W=40,H=28,T=16,LAST=30,BAG=30;let VW=17,VH=13;
 const cv=$('cv'),ctx=cv.getContext('2d');cv.width=VW*T;cv.height=VH*T;ctx.imageSmoothingEnabled=false;
 let R=null,trav=null,PN=0,CAMP=null,CIMG=null,qHeld=0;
-const iv=(it,k)=>it?(it.base[k]||0)+(it.mods[k]||0):0,worth=it=>Math.round((4+it.fl*2)*(1+it.rar*1.5));
-const setN=id=>SLOTS.filter(s=>R.p.eq[s]&&R.p.eq[s].set==id).length,sk=id=>R.sk[id]||0;
-const st=k=>SLOTS.reduce((s,sl)=>s+iv(R.p.eq[sl],k),0)+R.arts.reduce((s,a)=>s+(AR[a].s[k]||0),0)+SK.reduce((s,x)=>s+(x.s[k]||0)*sk(x.id),0)+Object.keys(SETS).reduce((s,id)=>{const n=setN(id),z=SETS[id];return s+(n>=2?z.b2[k]||0:0)+(n>=4?z.b4[k]||0:0)},0),has=id=>R.arts.includes(id);
-const atk=()=>R.p.ba+st('atk'),def=()=>R.p.bd+st('def'),M=()=>R.p.mhp+st('hp'),sight=()=>R.p.sight+st('sight'),need=l=>6*l*l;
+const iv=(it,k)=>it?(it.base[k]||0)+(it.mods[k]||0):0,worth=it=>it.art?0:Math.round((4+it.fl*2)*(1+it.rar*1.5));
+const bagN=()=>R.p.bag.filter(it=>!it.art).length,setN=id=>SLOTS.filter(s=>R.p.eq[s]&&R.p.eq[s].set==id).length,sk=id=>R.sk[id]||0;
+const st=k=>SLOTS.reduce((s,sl)=>s+iv(R.p.eq[sl],k),0)+SK.reduce((s,x)=>s+(x.s[k]||0)*sk(x.id),0)+Object.keys(SETS).reduce((s,id)=>{const n=setN(id),z=SETS[id];return s+(n>=2?z.b2[k]||0:0)+(n>=4?z.b4[k]||0:0)},0),has=id=>SLOTS.some(s=>R.p.eq[s]&&R.p.eq[s].art==id);
+const cc=()=>10+4*(S.up.crit||0)+st('crit'),atk=()=>R.p.ba+st('atk'),def=()=>R.p.bd+st('def'),M=()=>R.p.mhp+st('hp'),sight=()=>R.p.sight+st('sight'),need=l=>6*l*l;
 const nm=mo=>mo.boss?mo.n:'the '+mo.n;
 function msg(t,c=''){R.log.unshift([t,c]);R.log.length=Math.min(R.log.length,7)}
 const tile=(x,y)=>x<0||y<0||x>=W||y>=H?1:R.m[y*W+x];
 const monAt=(x,y)=>R.mons.find(m=>m.x==x&&m.y==y);
 function newRun(){const u=k=>S.up[k]||0;
  CAMP=null;fit();$('mm').hidden=false;$('hint').hidden=true;PN=0;
- R={fl:0,gold:0,kills:0,log:[],over:0,cd:0,used9:0,sp:0,sk:{},feet:0,arts:[...S.bring],p:{x:0,y:0,mhp:30+8*u('hp'),ba:5+u('atk'),bd:1+u('def'),lv:1,xp:0,pot:1+u('pot'),emb:1+u('emb'),sight:4+u('lan'),eq:{},bag:[],steps:0}};
+ R={fl:0,gold:0,kills:0,log:[],over:0,cd:0,used9:0,sp:0,sk:{},feet:0,arts:[],hc:0,p:{x:0,y:0,mhp:30+8*u('hp'),ba:5+u('atk'),bd:1+u('def'),lv:1,xp:0,pot:1+u('pot'),emb:1,sight:4+u('lan'),eq:{},bag:[],steps:0}};
+ for(const a of S.eqa)if(S.arts.includes(a))R.p.eq[AR[a].sl]=artItem(a);
  R.p.hp=M();$('ov').hidden=true;descend()}
 function descend(){stopTravel();R.fl++;R.feet=0;S.best=Math.max(S.best,R.fl);save();gen(R.fl);
  const B=BOSSES[R.fl];msg(B?B.intro:R.fl==1?'You slip into the Cat-acombs. Time to get your paws dirty.':pick([`You pad down to floor ${R.fl}. Paw-sitively spooky.`,`Floor ${R.fl}. Curiosity leads you deeper.`,`Floor ${R.fl}. You've got to be kitten me, more stairs?`,`Floor ${R.fl}. Fur-ther and fur-ther down.`,`Floor ${R.fl}. Something smells fishy down here.`]),B?'bad':'');fov();render()}
@@ -284,10 +310,13 @@ function los(x0,y0,x1,y1){let dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:
 function fov(){const p=R.p,r=sight();R.vis.clear();
  for(let y=p.y-r;y<=p.y+r;y++)for(let x=p.x-r;x<=p.x+r;x++){if(x<0||y<0||x>=W||y>=H||Math.hypot(x-p.x,y-p.y)>r+.5)continue;if(los(p.x,p.y,x,y)){const k=y*W+x;R.vis.add(k);R.seen[k]=1}}}
 function hit(a,d,cc=10,cm=2,en=0){const x=en?Math.max(Math.ceil(a*.25),a-Math.round(d*.8)+ri(3)-1):Math.max(1,a-d+ri(3)-1),c=Math.random()*100<cc;return[c?x*cm:x,c]}
-function strike(mo){const p=R.p,[d,c]=hit(atk(),mo.df,10+st('crit'),sk('cata')?3:2);mo.hp-=d;mo.aw=1;
+function strike(mo){const p=R.p,cm=sk('cata')?3:2,first=!mo.hitP;let[d,c]=hit(atk(),mo.df,cc(),cm);mo.hitP=1;
+ if(first&&st('velv')&&!c){d*=cm;c=true}if(first&&st('pnc')){d=Math.round(d*(1+st('pnc')/100));msg(`Pounce! A flying first strike.`,'good')}
+ if(has('splint')&&++R.hc%3==0){d*=2;msg('Splinter strike! Double damage.','good')}mo.hp-=d;mo.aw=1;
  msg(c?`MEOW! Critical scratch on ${nm(mo)} for ${d}!`:pick([`You swipe ${nm(mo)} for ${d}.`,`Claw-some hit on ${nm(mo)} for ${d}.`,`You bat ${nm(mo)} for ${d}.`,`You pounce on ${nm(mo)} for ${d}.`]),c?'good':'');
  const ls=st('ls');if(ls)p.hp=Math.min(M(),p.hp+Math.ceil(d*ls/100));if(mo.hp<=0)kill(mo)}
-function act(dx,dy){if(!R||R.over)return;const p=R.p;R.ev=0;
+function act(dx,dy,rs){if(!R||R.over)return;const p=R.p;R.ev=0;
+ if(rs&&!dx&&!dy&&st('rest')&&p.hp<M()){const h=Math.min(M()-p.hp,st('rest'));p.hp+=h;msg(`You curl up in your Cozy Sweater. +${h} health.`,'good')}
  if(dx||dy){const nx=p.x+dx,ny=p.y+dy,mo=monAt(nx,ny);
   if(mo){strike(mo);if(!R.over&&mo.hp>0&&Math.random()*100<st('dbl')){msg('Double scratch!','good');strike(mo)}if(R.over)return}
   else if(tile(nx,ny)!=1){p.x=nx;p.y=ny;pickup();if(R.over)return}
@@ -299,23 +328,24 @@ function goDown(){if(!R||R.over||!R.onSt)return;const b=R.mons.find(m=>m.boss);
 function pickup(){const p=R.p,t=R.items.find(t=>t.x==p.x&&t.y==p.y);if(!t)return;
  if(t.k=='dot'){R.items.splice(R.items.indexOf(t),1);end('win')}else openChest(t)}
 function openChest(c){const fl=R.fl,p=R.p,got=[],arts=[];
+ if(!c.loot&&c.t<2&&Math.random()*100<st('chest')){c.t++;msg('Your Name Tag of Destiny glints. The chest looks fancier!','art')}
  if(!c.loot){const t=Math.min(2,c.t+sk('luck'));c.loot=[{k:'fish',v:Math.round((5+fl*3+ri(5+fl*2))*(1+t))}];
   if(Math.random()<.35+.15*t)c.loot.push({k:'milk'});
   if(c.yarn||Math.random()<.04+.04*t)c.loot.push({k:'yarn'});
   for(let i=0,n=t==0?1:t==1?1+(Math.random()<.25):1+ri(2);i<n;i++)c.loot.push(item(fl,t==2?2:t==1&&Math.random()<.5?1:0));
-  if(c.boss||Math.random()<[.03,.10,.25][t]*(t==2&&sk('luck')?2:1)){const a=ARTS.filter(a=>!S.arts.includes(a.id)&&!R.arts.includes(a.id));if(a.length)c.loot.push({k:'art',id:pick(a).id})}}
+  if(c.boss||Math.random()<[.03,.10,.25][t]*(t==2&&sk('luck')?2:1)){const a=ARTS.filter(a=>!S.arts.includes(a.id));if(a.length)c.loot.push({k:'art',id:pick(a).id})}}
  const left=[];
  for(const it of c.loot){
   if(it.k=='fish'){const g=Math.round(it.v*(1+st('gold')/100));R.gold+=g;got.push(g+' fish')}
   else if(it.k=='milk'){p.pot++;got.push('a bowl of milk')}
   else if(it.k=='yarn'){p.emb++;got.push('a yarn ball of return')}
-  else if(it.k=='art'){R.arts.push(it.id);arts.push(AR[it.id])}
-  else if(p.bag.length<BAG){p.bag.push(it);got.push(it.n)}else left.push(it)}
+  else if(it.k=='art'){if(!S.arts.includes(it.id)){S.arts.push(it.id);if(!S.eqa.some(b=>AR[b].sl==AR[it.id].sl))S.eqa.push(it.id);save();R.arts.push(it.id);arts.push(AR[it.id]);p.bag.push(artItem(it.id))}}
+  else if(bagN()<BAG){p.bag.push(it);got.push(it.n)}else left.push(it)}
  msg(`You paw open the ${['wooden','silver','golden'][Math.min(2,c.t+sk('luck'))]} chest: ${got.join(', ')}.`,c.t?'r'+(c.t+1):'gold');
- for(const a of arts)msg(`ARTIFACT! The ${a.n}: ${a.d} Escape with it to keep it fur-ever.`,'art');
+ for(const a of arts)msg(`ARTIFACT! The ${a.n} (${SN[a.sl]}): ${a.d} It's yours fur-ever and is in your bag.`,'art');
  if(left.length){c.loot=left;msg(`Your bag is stuffed like a cat in a box. ${left.length} item${left.length>1?'s stay':' stays'} in the chest.`,'bad')}else R.items.splice(R.items.indexOf(c),1);
  R.ev=1;if(arts.length)artPop(arts[arts.length-1])}
-function artPop(a){PN='art';const o=$('ov');o.innerHTML=`<div class="card" style="text-align:center"><h2>Artifact found!</h2><img class="bigart" alt="" src="${pic('a_'+a.id)}"><h3 class="pink">${a.n}</h3><p>${a.d}</p><p class="mut">Escape with it to keep it fur-ever. If you get caught, it's lost.</p><button class="main big" id="cx">Purr-fect!</button></div>`;o.hidden=false;$('cx').onclick=closePanel;$('cx').focus()}
+function artPop(a){PN='art';const o=$('ov');o.innerHTML=`<div class="card" style="text-align:center"><h2>Artifact found!</h2><img class="bigart" alt="" src="${pic('a_'+a.id)}"><h3 class="pink">${a.n}</h3><p class="mut">Artifact ${SN[a.sl]}</p><p>${a.d}</p><p class="mut">It's yours fur-ever, even if you get caught. It's in your bag now: double-tap it to wear it. Upgrade it at the scratching post in camp.</p><button class="main big" id="cx">Purr-fect!</button></div>`;o.hidden=false;$('cx').onclick=closePanel;$('cx').focus()}
 function hurt(d,by){const p=R.p;p.hp-=d;if(p.hp>0)return 0;
  if(has('nine')&&!R.used9){R.used9=1;p.hp=Math.ceil(M()/3);msg(`Your Ninth Life glows! You land on your feet with ${p.hp} health.`,'art');return 0}
  if(sk('feet')&&!R.feet){R.feet=1;p.hp=1;msg('You land on your feet with 1 health! Cats always do.','good');return 0}
@@ -325,7 +355,7 @@ function kill(mo){R.mons.splice(R.mons.indexOf(mo),1);R.kills++;const g=Math.rou
  if(mo.boss){if(R.fl==LAST){R.items.push({k:'dot',x:mo.x,y:mo.y});msg('The Vacuum King sputters out. A tiny red dot glows where it stood. Pounce on it!','good')}
   else{R.items.push({k:'chest',t:2,boss:1,x:mo.x,y:mo.y});msg(`${cap(nm(mo))} leaves a golden chest behind. The stairs are clear!`,'good')}}
  else if(mo.el){R.items.push({k:'chest',t:Math.random()<.5?1:2,x:mo.x,y:mo.y});msg('It drops a shiny chest!','good')}
- const p=R.p;p.xp+=mo.xp;while(p.xp>=need(p.lv)){p.xp-=need(p.lv);p.lv++;p.mhp+=4;p.ba+=1;if(p.lv%2==0)p.bd+=1;p.hp=Math.min(M(),p.hp+Math.ceil(M()/4));R.sp++;msg(`Level ${p.lv}! Purr-fect. You feel fur-ocious. +1 skill point (press K).`,'good')}
+ const p=R.p;p.xp+=Math.round(mo.xp*(1+st('xp')/100));while(p.xp>=need(p.lv)){p.xp-=need(p.lv);p.lv++;p.mhp+=4;p.ba+=1;if(p.lv%2==0)p.bd+=1;p.hp=Math.min(M(),p.hp+Math.ceil(M()/4));R.sp++;msg(`Level ${p.lv}! Purr-fect. You feel fur-ocious. +1 skill point (press K).`,'good')}
  if(mo.el=='boom'&&Math.abs(mo.x-p.x)+Math.abs(mo.y-p.y)<=2&&!R.over){const d=Math.round(mo.at*.8);msg(`${cap(nm(mo))} explodes in a fur-ball of fury for ${d}!`,'bad');hurt(d,nm(mo))}}
 function monsTurn(){
  for(const mo of[...R.mons]){if(!R.mons.includes(mo))continue;if(R.vis.has(mo.y*W+mo.x))mo.aw=1;if(!mo.aw)continue;if(mo.stun){mo.stun--;continue}
@@ -343,29 +373,30 @@ function monAct(mo){const p=R.p,dx=p.x-mo.x,dy=p.y-mo.y;
 function potion(){if(!R||R.over)return;const p=R.p;if(!p.pot)return msg('No milk left. Cat-astrophic.','bad'),render();if(p.hp>=M())return msg("You're already purr-fectly healthy."),render();
  p.pot--;const h=Math.min(M()-p.hp,Math.round((10+M()*.4)*(1+st('potion')/100)));p.hp+=h;msg(`Feline good! The milk restores ${h} health.`,'good');act(0,0)}
 function meow(){if(!R||R.over)return;if(R.cd)return msg(`Your throat needs a rest. Meow again in ${R.cd} turns.`),render();
- const near=R.mons.filter(m=>Math.abs(m.x-R.p.x)+Math.abs(m.y-R.p.y)<=3&&R.vis.has(m.y*W+m.x));near.forEach(m=>{m.stun=2+sk('loud');m.aw=1});R.cd=13-3*sk('loud');
- msg(near.length?`MEOOOW!!! ${near.length>1?near.length+' enemies freeze':cap(nm(near[0]))+' freezes'} in fear for ${2+sk('loud')} turns.`:pick(['MEOW! Nobody is around to hear it. A-mew-sing.','Meow? Only your echo meows back.']),'good');act(0,0)}
+ const near=R.mons.filter(m=>Math.abs(m.x-R.p.x)+Math.abs(m.y-R.p.y)<=3&&R.vis.has(m.y*W+m.x));const sc=2+sk('loud')+st('scare');near.forEach(m=>{m.stun=sc;m.aw=1});R.cd=Math.max(3,13-3*sk('loud')-st('mcd'));
+ msg(near.length?`MEOOOW!!! ${near.length>1?near.length+' enemies freeze':cap(nm(near[0]))+' freezes'} in fear for ${sc} turns.`:pick(['MEOW! Nobody is around to hear it. A-mew-sing.','Meow? Only your echo meows back.']),'good');act(0,0)}
 function ember(){if(!R||R.over)return;if(!R.p.emb)return msg('No yarn balls left. You\'ll have to claw your way out.','bad'),render();stopTravel();PN='yarn';const sv=R.p.bag.reduce((s,it)=>s+worth(it),0),o=$('ov');
- o.innerHTML=`<div class="card"><h2>Tug the yarn ball?</h2><p>Escape to Kitty Camp with ${R.gold} fish and a bag worth ${sv} fish.${R.arts.length?' Your artifacts come home safe.':''}</p><p class="mut">You have ${R.p.emb} yarn ball${R.p.emb>1?'s':''}. Enter escapes, Esc keeps exploring.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="main" id="yy">Escape to camp</button><button id="yn">Keep exploring</button></div></div>`;
+ o.innerHTML=`<div class="card"><h2>Tug the yarn ball?</h2><p>Escape to Kitty Camp with ${R.gold} fish and a bag worth ${sv} fish.</p><p class="mut">You have ${R.p.emb} yarn ball${R.p.emb>1?'s':''}. Enter escapes, Esc keeps exploring.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="main" id="yy">Escape to camp</button><button id="yn">Keep exploring</button></div></div>`;
  o.hidden=false;$('yy').onclick=()=>{PN=0;R.p.emb--;end('esc')};$('yn').onclick=closePanel;$('yy').focus()}
 function end(kind,by){stopTravel();R.over=1;PN=0;R.onSt=0;const sv=R.p.bag.reduce((s,it)=>s+worth(it),0),an=a=>a.map(x=>AR[x].n).join(', ');let bank=R.gold+sv,t,d,ex='';
- if(kind=='dead'){bank=Math.floor(R.gold*.2);S.arts=S.arts.filter(a=>!R.arts.includes(a));t=`Cat-astrophe on floor ${R.fl}`;
-  d=`${cap(by)} got you. Luckily, cats have nine lives. Rescuers salvaged ${bank} of your ${R.gold} fish, but your gear is lost.`;if(R.arts.length)ex=`Artifacts lost: ${an(R.arts)}.`}
- else{const nw=R.arts.filter(a=>!S.arts.includes(a));S.arts.push(...nw);if(nw.length)ex=`New for your collection: ${an(nw)}!`;
+ if(kind=='dead'){bank=Math.floor(R.gold*.2);t=`Cat-astrophe on floor ${R.fl}`;
+  d=`${cap(by)} got you. Luckily, cats have nine lives. Rescuers salvaged ${bank} of your ${R.gold} fish, but your gear is lost. Your artifacts are safe.`}
+ else{
   if(kind=='win'){bank+=500;S.wins++;t='You caught the Red Dot!';d=`After all these years, the Legendary Red Dot is finally yours. Purr-haps the greatest cat of all time. You bring home ${R.gold} fish, sell your bag for ${sv}, and earn a 500 fish reward.`}
   else{t='Yarn-tastic escape!';d=`You tug the yarn ball and it whisks you back to camp from floor ${R.fl} with ${R.gold} fish. Your bag sold for ${sv} fish.`}}
- S.bring=S.bring.filter(a=>S.arts.includes(a));S.bank+=bank;save();render();
+ if(R.arts.length)ex=`New for your collection: ${an(R.arts)}!`;S.bank+=bank;save();render();
  const o=$('ov');o.innerHTML=`<div class="card"><h2>${t}</h2><p>${d}</p>${ex?`<p class="pink">${ex}</p>`:''}<p class="mut">Level ${R.p.lv} · ${R.kills} foes defeated · ${bank} fish added to your stash</p><button class="main big" id="bc">Back to Kitty Camp</button></div>`;o.hidden=false;$('bc').onclick=camp;$('bc').focus()}
 const CST=[
  {id:'cave',n:'Cave entrance',h:'walk in to dive into the Cat-acombs',r:[10,0,4,4]},
  {id:'shop',n:"Old Tom's fish stall",h:'walk into it to buy upgrades',r:[1,3,7,5]},
- {id:'trophy',n:'Trophy windowsill',h:'walk into it to pick artifacts to bring',r:[17,4,6,4]},
+ {id:'trophy',n:'Trophy windowsill',h:'walk into it to pick which artifacts you start with',r:[17,4,6,4]},
+ {id:'post',n:'Scratching post',h:'walk into it to upgrade artifacts with fish',r:[21,8,2,3]},
  {id:'notice',n:'Notice board',h:'walk into it for how to play and your records',r:[2,10,5,3]},
  {id:'basket',n:'Napping basket',h:'walk into it to switch save slots',r:[18,11,4,3]},
  {id:'cat',n:'Midnight the campfire cat',h:'walk up to Midnight for a hint',r:[13,8,2,2]},
  {id:'fire',n:'Campfire',h:'cozy, but too hot to nap in',r:[11,7,2,3]}],
  CSOL=[[9,0,1,4],[14,0,1,4],[0,12,3,3],[21,12,3,3],[6,14,4,1],[14,14,4,1]];
-const HINTS=["Golden chests are worth the detour. Silver ones are worth a detour-ish. Wooden ones are worth a nap. HEHEHE.","Glowing monsters glow because they're ELITE. Hit 'em first or run! Or hit 'em while running! HAHAHA, no, that doesn't work.","Meow (1) scares things for a couple of turns. I meowed at the moon once. It hasn't come back. Heh. Heh heh.","Escaping early isn't cowardly, it's cat-culated! I calculated once. Got 7. HAHAHAHA!","Sir Squeaks hates being cornered. I hate being cornered. Corners hate being cornered! *rolls on back cackling*","Sets need 2 matching pieces. Like socks! I ate a sock. HEHEHEHEHE.","Cat's Luck, at the bottom of Whiskers, makes chests fancier. My whiskers are fancy. Count them. No, don't. HAHA!","If you get caught you keep a fifth of your fish. A FIFTH! Like a fish with four fish missing! Heh heh heh.","Hold Q in your bag and click to sell junk fast. Fast like zoomies! ZOOOOMIES! HAHAHAHA!","The Golden Whisker shows the stairs on every floor. Stairs are just floors that got ambitious. HEHEHEHE.","Milk heals you. Drink it when you're low, not when you're full. Unless you're thirsty. I'm always thirsty. Heh!","The Vacuum King lives at the bottom. He SUCKS. Get it?? HAHAHAHAHA! *falls off log*","Upgrades from Old Tom stay forever. Old Tom stays forever too. He might be a statue. Heh. HEH.","A yarn ball gets you out with all your fish. I unravelled one once and I've been tangled since Tuesday. HAHAHA.","The Great Dane-ger hits hard. Bring milk. Bring friends. Bring me! No, don't, I'm busy. HEHEHE.","Every level gives a skill point. Every skill point gives me a headache. HAHA! *twitches*","The map (M) shows where you've been. I've been everywhere. I've been NOWHERE. Hahahaha...","Bring up to two artifacts into a run, but if you get caught they're gone fur-ever. FUR. EVER. HAHAHAHA!","Click a tile and you'll walk there by yourself. Like magic! Like LAZY magic! Heeheehee.","Elites drop shiny chests. I dropped a shiny chest once. On my foot. Heh... ow.","I tried to catch the Red Dot. It's in the wall. No. The floor. NO. MY BRAIN! HAHAHAHAHA!","The moon is a big round fish that nobody's caught yet. Not yet. HEHEHEHEHE.","Have you ever licked a battery? Don't. Okay, maybe once. HAHAHAHA!","I'm not a cat. I'm three kittens in a trench coat. *wheeze* HAHAHAHA!","Cucumbers are just green snakes that gave up. Purr-haps. HEHEHE!","If you stare at the campfire long enough it stares back. It's winning. HAHAHA!","Boxes. Boxes are the answer. What was the question? HAHAHAHAHA!","I counted all the stars. There were eleven. Then I blinked. HEHEHEHE.","Knock things off tables. Always. That's not a hint, that's a lifestyle. HAHAHA!","The secret to life is... wait... I had it... it was a moth. HEHEHEHEHE!"],MTIT=['Midnight cackles:','Midnight giggles:','Midnight wheezes:','Midnight whispers, then screams:','Midnight cackles madly:'];
+const HINTS=["Golden chests are worth the detour. Silver ones are worth a detour-ish. Wooden ones are worth a nap. HEHEHE.","Glowing monsters glow because they're ELITE. Hit 'em first or run! Or hit 'em while running! HAHAHA, no, that doesn't work.","Meow (1) scares things for a couple of turns. I meowed at the moon once. It hasn't come back. Heh. Heh heh.","Escaping early isn't cowardly, it's cat-culated! I calculated once. Got 7. HAHAHAHA!","Sir Squeaks hates being cornered. I hate being cornered. Corners hate being cornered! *rolls on back cackling*","Sets need 2 matching pieces. Like socks! I ate a sock. HEHEHEHEHE.","Cat's Luck, at the bottom of Whiskers, makes chests fancier. My whiskers are fancy. Count them. No, don't. HAHA!","If you get caught you keep a fifth of your fish. A FIFTH! Like a fish with four fish missing! Heh heh heh.","Hold Q in your bag and click to sell junk fast. Fast like zoomies! ZOOOOMIES! HAHAHAHA!","The Golden Whisker shows the stairs on every floor. Stairs are just floors that got ambitious. HEHEHEHE.","Milk heals you. Drink it when you're low, not when you're full. Unless you're thirsty. I'm always thirsty. Heh!","The Vacuum King lives at the bottom. He SUCKS. Get it?? HAHAHAHAHA! *falls off log*","Upgrades from Old Tom stay forever. Old Tom stays forever too. He might be a statue. Heh. HEH.","A yarn ball gets you out with all your fish. I unravelled one once and I've been tangled since Tuesday. HAHAHA.","The Great Dane-ger hits hard. Bring milk. Bring friends. Bring me! No, don't, I'm busy. HEHEHE.","Every level gives a skill point. Every skill point gives me a headache. HAHA! *twitches*","The map (M) shows where you've been. I've been everywhere. I've been NOWHERE. Hahahaha...","Artifacts are yours fur-ever, even if you get caught. FUR. EVER. Sharpen them on the scratching post! HAHAHAHA!","Click a tile and you'll walk there by yourself. Like magic! Like LAZY magic! Heeheehee.","Elites drop shiny chests. I dropped a shiny chest once. On my foot. Heh... ow.","I tried to catch the Red Dot. It's in the wall. No. The floor. NO. MY BRAIN! HAHAHAHAHA!","The moon is a big round fish that nobody's caught yet. Not yet. HEHEHEHEHE.","Have you ever licked a battery? Don't. Okay, maybe once. HAHAHAHA!","I'm not a cat. I'm three kittens in a trench coat. *wheeze* HAHAHAHA!","Cucumbers are just green snakes that gave up. Purr-haps. HEHEHE!","If you stare at the campfire long enough it stares back. It's winning. HAHAHA!","Boxes. Boxes are the answer. What was the question? HAHAHAHAHA!","I counted all the stars. There were eleven. Then I blinked. HEHEHEHE.","Knock things off tables. Always. That's not a hint, that's a lifestyle. HAHAHA!","The secret to life is... wait... I had it... it was a moth. HEHEHEHEHE!"],MTIT=['Midnight cackles:','Midnight giggles:','Midnight wheezes:','Midnight whispers, then screams:','Midnight cackles madly:'];
 function buildCamp(){const s=document.createElement('canvas');s.width=384;s.height=240;const x=s.getContext('2d');
 const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)};
 const O=(a,b,w,h,c='#1e1220')=>{R(a-1,b-1,w+2,1,c);R(a-1,b+h,w+2,1,c);R(a-1,b,1,h,c);R(a+w,b,1,h,c)};
@@ -463,7 +494,12 @@ box(4,210,30,24,{arrow:1});box(350,210,30,24,{});
 for(let k=0;k<6;k++){R(112+k*8,224,2,10,'#8a5a2b');}R(110,226,46,2,'#8a5a2b');for(let k=0;k<6;k++){R(232+k*8,224,2,10,'#8a5a2b');}R(230,226,46,2,'#8a5a2b');
 
 const lab=(t,cx,cy)=>{x.font='8px KDig, "Pixelify Sans", monospace';const w=Math.ceil(x.measureText(t).width)+6;x.fillStyle='rgba(20,10,30,.85)';x.fillRect(Math.round(cx-w/2),cy-7,w,10);x.fillStyle='#ffd23f';x.textAlign='center';x.fillText(t,cx,cy+1);x.textAlign='left'};
-lab('Upgrades',62,134);lab('Artifacts',320,132);lab('Records',64,214);lab('Save slots',318,226);lab('Hints',226,168);return s}
+// ===== scratching post
+shadow(352,174,12);R(340,168,24,6,'#8a5a2b');R(340,168,24,1,'#b07a40');O(340,168,24,6);
+R(348,120,8,48,'#c8a46a');for(let k=0;k<12;k++)R(348,122+k*4,8,1,'#9a7a48');R(348,120,2,48,'#e0c088');O(348,120,8,48);
+R(342,114,20,6,'#7a4bb8');R(342,114,20,1,'#9a6bd8');O(342,114,20,6);R(361,120,1,10,'#f4f0e8');E(361,132,3,3,'#e8344e');
+for(const[a,b]of[[345,150],[357,138],[344,128]]){R(a,b,2,1,'#f4f0e8')}
+lab('Upgrades',62,134);lab('Artifacts',320,132);lab('Records',64,214);lab('Save slots',318,226);lab('Hints',226,168);lab('Sharpen',352,186);return s}
 
 const cAt=(x,y)=>CST.find(s=>x>=s.r[0]&&x<s.r[0]+s.r[2]&&y>=s.r[1]&&y<s.r[1]+s.r[3]);
 const cSolid=(x,y)=>x<0||y<0||x>=24||y>=15||y<3||cAt(x,y)||CSOL.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h);
@@ -478,11 +514,11 @@ function campGo(tx,ty){stopTravel();const s=cAt(tx,ty);if(s)return interact(s.id
  const k0=CAMP.y*24+CAMP.x,tg=ty*24+tx,prev=new Map([[k0,-1]]),q=[k0];for(let h=0;h<q.length&&!prev.has(tg);h++){const k=q[h],x=k%24,y=k/24|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b,nk=ny*24+nx;if(!cSolid(nx,ny)&&!prev.has(nk)){prev.set(nk,k);q.push(nk)}}}
  if(!prev.has(tg))return;const pa=[];for(let k=tg;k!=k0;k=prev.get(k))pa.unshift(k);
  trav=setInterval(()=>{if(!CAMP||!pa.length||!$('ov').hidden)return stopTravel();const k=pa.shift();CAMP.x=k%24;CAMP.y=k/24|0;drawCamp();campHint()},80)}
-function interact(id){stopTravel();if(id=='cave')diveCard();else if(id=='shop')shopPanel();else if(id=='trophy')trophyPanel();else if(id=='notice')noticePanel();else if(id=='basket')slots();
+function interact(id){stopTravel();if(id=='cave')diveCard();else if(id=='shop')shopPanel();else if(id=='trophy')trophyPanel();else if(id=='post')postPanel();else if(id=='notice')noticePanel();else if(id=='basket')slots();
  else if(id=='cat'){PN='cat';const o=$('ov');o.innerHTML=`<div class="card"><h2>${pick(MTIT)}</h2><p>"${pick(HINTS)}"</p><div class="btns2"><button class="main" id="cx">...okay, Midnight</button></div></div>`;o.hidden=false;$('cx').onclick=closePanel;$('cx').focus()}
  else{$('hint').hidden=false;$('hint').textContent='Campfire: cozy, but too hot to nap in.'}}
 function diveCard(){PN='dive';const o=$('ov');
- o.innerHTML=`<div class="card"><h2>Into the Cat-acombs?</h2><p>${S.bring.length?'Bringing: '+S.bring.map(a=>AR[a].n).join(', ')+'.':'You are not bringing any artifacts. The trophy windowsill lets you pick up to 2.'}</p><p class="mut">Fish stash: ${S.bank} · Deepest floor: ${S.best||'none yet'} · Save slot ${SLOT}</p><div class="btns2"><button class="main" id="go">Pounce in</button><button id="cx">Not yet</button></div></div>`;
+ o.innerHTML=`<div class="card"><h2>Into the Cat-acombs?</h2><p>${S.eqa.length?'Starting with: '+S.eqa.map(a=>AR[a].n+' (rank '+rk(a)+')').join(', ')+'.':'You are not starting with any artifacts.'+(S.arts.length?' The trophy windowsill lets you pick.':'')}</p><p class="mut">Fish stash: ${S.bank} · Deepest floor: ${S.best||'none yet'} · Save slot ${SLOT}</p><div class="btns2"><button class="main" id="go">Pounce in</button><button id="cx">Not yet</button></div></div>`;
  o.hidden=false;$('go').onclick=newRun;$('cx').onclick=closePanel;$('go').focus()}
 function panelOpen(html,focus,id){const o=$('ov'),old=PN==id&&o.querySelector('.card'),sc=old?old.scrollTop:0;PN=id;o.innerHTML=html;o.hidden=false;o.querySelector('.card').scrollTop=sc;$('cx').onclick=closePanel;const f=focus&&o.querySelector(focus);(f&&!f.disabled?f:$('cx')).focus({preventScroll:true});$('bk').textContent=S.bank}
 function shopPanel(focus){
@@ -490,15 +526,22 @@ function shopPanel(focus){
  <div class="ups">${UP.map(u=>{const lv=S.up[u.id]||0,mx=u.max&&lv>=u.max,c=cost(u);return`<div class="up"><div><b>${u.n}</b> <small>${u.d} · owned ${lv}${u.max?' of '+u.max:''}</small></div><button data-u="${u.id}" ${mx||S.bank<c?'disabled':''}>${mx?'Maxed':c+' fish'}</button></div>`}).join('')}</div></div>`,focus,'shop');
  $('ov').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UP.find(x=>x.id==b.dataset.u),c=cost(u);if(S.bank<c)return;S.bank-=c;S.up[u.id]=(S.up[u.id]||0)+1;save();shopPanel(`[data-u="${u.id}"]`)})}
 function trophyPanel(focus){
- panelOpen(`<div class="card"><div class="hd"><h2>Trophy windowsill</h2><button id="cx">Close</button></div><p class="mut">Artifacts ${S.arts.length} of ${ARTS.length}. Bring up to 2 into the Cat-acombs; if you get caught, the ones you bring are lost.</p>
- ${S.arts.length?`<div class="ups">${S.arts.map(id=>{const a=AR[id],on=S.bring.includes(id);return`<div class="up"><div><img alt="" src="${pic('a_'+id)}"> <b class="pink">${a.n}</b> <small>${a.d}</small></div><button data-a="${id}" ${!on&&S.bring.length>=2?'disabled':''}>${on?'Bringing':'Bring'}</button></div>`}).join('')}</div>`:'<p>The windowsill is empty. Rare artifacts hide in chests, especially golden ones. Escape with one to keep it fur-ever.</p>'}</div>`,focus,'trophy');
- $('ov').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const id=b.dataset.a,i=S.bring.indexOf(id);if(i>=0)S.bring.splice(i,1);else if(S.bring.length<2)S.bring.push(id);save();trophyPanel(`[data-a="${id}"]`)})}
+ const row=id=>{const a=AR[id],on=S.eqa.includes(id);return`<div class="up"><div><img alt="" src="${pic('a_'+id)}"> <b class="pink">${a.n}</b> <small>Rank ${rk(id)} · ${a.d}</small></div><button data-a="${id}" ${on?'class="main"':''}>${on?'Starting with':'Start with'}</button></div>`};
+ panelOpen(`<div class="card"><div class="hd"><h2>Trophy windowsill</h2><button id="cx">Close</button></div><p class="mut">Artifacts ${S.arts.length} of ${ARTS.length}. Pick which ones you start each dive wearing, one per gear slot. Artifacts are yours forever, even if you get caught. Upgrade them at the scratching post.</p>
+ ${S.arts.length?SLOTS.filter(sl=>S.arts.some(a=>AR[a].sl==sl)).map(sl=>`<h3>${cap(SN[sl])}</h3><div class="ups">${S.arts.filter(a=>AR[a].sl==sl).map(row).join('')}</div>`).join(''):'<p>The windowsill is empty. Rare artifacts hide in chests, especially golden ones. Once you find one, it is yours fur-ever.</p>'}</div>`,focus,'trophy');
+ $('ov').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const id=b.dataset.a,i=S.eqa.indexOf(id);if(i>=0)S.eqa.splice(i,1);else{S.eqa=S.eqa.filter(a=>AR[a].sl!=AR[id].sl);S.eqa.push(id)}save();trophyPanel(`[data-a="${id}"]`)})}
+function postPanel(focus){
+ const sl=(o)=>Object.keys(o).filter(k=>o[k]&&LBL[k]).map(k=>`${LBL[k]} ${o[k]}`).join(' · ')||'No stats';
+ const row=id=>{const a=AR[id],r=rk(id),mx=r>=AMAX,c=acost(id),nx=astats(id,r+1),cu=astats(id);return`<div class="up"><div><img alt="" src="${pic('a_'+id)}"> <b class="pink">${a.n}</b> <small>${cap(SN[a.sl])} · rank ${r} of ${AMAX} · ${a.d}</small><small>Now: ${sl(cu)}</small>${mx?'':`<small>Next: ${Object.keys(nx).filter(k=>LBL[k]&&nx[k]!=(cu[k]||0)).map(k=>`${LBL[k]} <b class="pos">${nx[k]}</b>`).join(' · ')||'stronger soon'}</small>`}</div><button data-p="${id}" ${mx||S.bank<c?'disabled':''}>${mx?'Maxed':c+' fish'}</button></div>`};
+ panelOpen(`<div class="card"><div class="hd"><h2>Scratching post</h2><button id="cx">Close</button></div><p class="mut">"Sharpen your treasures!" Spend fish to raise an artifact's rank, up to ${AMAX}. Fish stash: <b style="color:var(--gold)">${S.bank}</b></p>
+ ${S.arts.length?`<div class="ups">${S.arts.slice().sort((a,b)=>SLOTS.indexOf(AR[a].sl)-SLOTS.indexOf(AR[b].sl)).map(row).join('')}</div>`:'<p>You have no artifacts to sharpen yet. Find them in chests in the Cat-acombs.</p>'}</div>`,focus,'post');
+ $('ov').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.p,c=acost(id);if(S.bank<c||rk(id)>=AMAX)return;S.bank-=c;S.rk[id]=rk(id)+1;save();$('bk').textContent=S.bank;postPanel(`[data-p="${id}"]`)})}
 function noticePanel(){
  panelOpen(`<div class="card"><div class="hd"><h2>Notice board</h2><button id="cx">Close</button></div>
  <h3>Records</h3><p>Save slot ${SLOT} · Fish stash: <b style="color:var(--gold)">${S.bank}</b> · Deepest floor: ${S.best||'none yet'} · Artifacts: ${S.arts.length} of ${ARTS.length} · Red Dots caught: ${S.wins||0}</p>
  <h3>How to play</h3><p>Each run starts on floor 1 with fresh gear. Walk into foes to scratch them, or click a tile to walk there. Monsters drop only fish; everything else hides in wooden, silver and golden chests. Glowing elite monsters are tougher and drop a shiny chest.</p>
- <p>Gear goes into your 30-slot bag (I). Double-click to equip, hold Q and click to quick sell. Matching Alley Cat, House Cat or Lucky Cat pieces give set bonuses. Each level gives a skill point (K); the tree resets every run.</p>
- <p>Step on the stairs and press Enter to go deeper. Bosses guard floors 10 and 20, and the Vacuum King guards the Legendary Red Dot on floor 30. Tug a yarn ball (E) to escape and bank your fish. If you get caught, you keep only a fifth of your fish and lose your gear and any artifacts you carried.</p>
+ <p>Gear goes into your 30-slot bag (I). Double-click to equip, hold Q and click to quick sell. Matching Alley Cat, House Cat or Lucky Cat pieces give set bonuses. Artifacts are special gear you keep forever, even if you get caught; pick your starting ones at the trophy windowsill and upgrade them at the scratching post. Each level gives a skill point (K); the tree resets every run.</p>
+ <p>Step on the stairs and press Enter to go deeper. Bosses guard floors 10 and 20, and the Vacuum King guards the Legendary Red Dot on floor 30. Tug a yarn ball (E) to escape and bank your fish. If you get caught, you keep only a fifth of your fish and lose your gear, but never your artifacts.</p>
  <h3>Controls</h3><p>Arrows or WASD move, or click a tile. P drinks milk, R rests, 1 meows, I opens the bag, K opens skills, M opens the map, E tugs a yarn ball, Enter takes the stairs, C or Esc closes windows.</p></div>`,null,'notice')}
 function slots(del){const o=$('ov');R=null;draw();
  o.innerHTML=`<div class="card"><h2>Choose a save slot</h2><p class="mut">Saves live in this browser on this device.</p><div class="slots">${[1,2,3].map(n=>{const d=rd(SKEY(n));return`<div class="up"><div><b>Slot ${n}</b><small>${d?`${d.bank||0} fish · deepest floor ${d.best||'none'} · ${(d.arts||[]).length} artifacts${d.wins?' · '+d.wins+' Red Dots':''}`:'Empty'}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap">${d?`<button data-x="${n}">${del==n?'Really delete?':'Delete'}</button>`:''}<button class="main" data-s="${n}">${d?'Play':'New game'}</button></div></div>`}).join('')}</div></div>`;
@@ -507,40 +550,36 @@ function slots(del){const o=$('ov');R=null;draw();
  o.querySelector('[data-s]').focus()}
 let lastClk={k:'',t:0};
 function closePanel(){PN=0;$('ov').hidden=true}
-function snap(){const p=R.p;return{lv:p.lv,hp:M(),atk:atk(),def:def(),crit:10+st('crit'),dbl:st('dbl'),ls:st('ls'),dodge:Math.min(50,st('dodge')),thorns:st('thorns'),regen:st('regen'),gold:st('gold'),potion:st('potion'),sight:sight()}}
+function snap(){const p=R.p;return{lv:p.lv,hp:M(),atk:atk(),def:def(),crit:cc(),dbl:st('dbl'),ls:st('ls'),dodge:Math.min(50,st('dodge')),thorns:st('thorns'),regen:st('regen'),gold:st('gold'),potion:st('potion'),sight:sight()}}
 const SROWS=[['lv','Level',''],['hp','Health',''],['atk','Attack',''],['def','Defense',''],['crit','Crit chance','%'],['dbl','Double strike','%'],['ls','Life steal','%'],['dodge','Dodge','%'],['thorns','Thorns',''],['regen','Heal every 5 steps',''],['gold','Fish find','%'],['potion','Milk strength','%'],['sight','Sight range','']];
-function srcs(k){const p=R.p,o=[],base={hp:p.mhp,atk:p.ba,def:p.bd,crit:10,sight:p.sight}[k];if(base)o.push(['Base (level and camp)',base]);
+function srcs(k){const p=R.p,o=[],base={hp:p.mhp,atk:p.ba,def:p.bd,crit:10+4*(S.up.crit||0),sight:p.sight}[k];if(base)o.push(['Base (level and camp)',base]);
  for(const s of SLOTS){const v=iv(p.eq[s],k);if(v)o.push([p.eq[s].n,v])}
  for(const id in SETS){const n=setN(id),z=SETS[id],v=(n>=2?z.b2[k]||0:0)+(n>=4?z.b4[k]||0:0);if(v)o.push([z.n+' set',v])}
- for(const x of SK){const v=(x.s[k]||0)*sk(x.id);if(v)o.push([x.n+' (skill)',v])}
- for(const a of R.arts){const v=AR[a].s[k]||0;if(v)o.push([AR[a].n,v])}return o}
+ for(const x of SK){const v=(x.s[k]||0)*sk(x.id);if(v)o.push([x.n+' (skill)',v])}return o}
 function bag(sel){if(!R||R.over)return;stopTravel();const p=R.p,o=$('ov'),old=PN=='bag'&&o.querySelector('.bagc'),sc=old?old.scrollTop:0;PN='bag';
  p.bag.sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)||b.rar-a.rar||b.fl-a.fl);
  const col=it=>it.set?'#4fe0c0':RC[it.rar],half=it=>Math.max(1,worth(it)>>1);
- const btn=(it,attr,on,empty)=>`<button class="slot${on?' on':''}" ${attr} style="border-color:${it?col(it):'var(--line)'}"${it&&!empty?` title="Worth ${worth(it)} fish at camp, sells for ${half(it)} now"`:''}>${it?`<img alt="" src="${pic(it.slot)}">`:''}<span>${empty?`<small>${SN[empty]}</small>`:''}${it?it.n:'empty'}</span></button>`;
+ const btn=(it,attr,on,empty)=>`<button class="slot${on?' on':''}${it&&it.art?' artb':''}" ${attr} style="border-color:${it?col(it):'var(--line)'}"${it&&!empty&&!it.art?` title="Worth ${worth(it)} fish at camp, sells for ${half(it)} now"`:''}>${it?`<img alt="" src="${pic(it.art?'a_'+it.art:it.slot)}">`:''}<span>${empty?`<small>${SN[empty]}</small>`:''}${it?it.n:'empty'}</span></button>`;
  const stats=(it,cur)=>{const ks=Object.keys(LBL).filter(k=>iv(it,k)||iv(cur,k));return ks.map(k=>{const a=iv(it,k),df=a-iv(cur,k);return`<div>${LBL[k]}: <b>${a}</b>${cur!==undefined&&df?` <span class="${df>0?'pos':'neg'}">(${df>0?'+':''}${df})</span>`:''}</div>`}).join('')||'<div class="mut">No stats</div>'};
  const setl=it=>{if(!it.set)return'';const z=SETS[it.set];return`<div class="set">${z.n} set, ${setN(it.set)} of 4 worn. 2 pieces: ${z.d2}. 4 pieces: ${z.d4}. Slots: ${z.sl.map(x=>SN[x]).join(', ')}.</div>`};
  let det='<p class="mut">Tap an item to see its stats; double-tap to equip or unequip it. Hold Q and click a bag item to sell it on the spot.</p>',pv=null;
- if(sel&&sel.a&&R.arts.includes(sel.a)){const a=AR[sel.a];det=`<b class="pink">${a.n}</b><div class="mut">Artifact · ${S.arts.includes(a.id)?'brought from camp: lost if you get caught':'new: escape with it to keep it fur-ever'}</div><p>${a.d}</p>`}
- else if(sel&&sel.b!==undefined&&p.bag[sel.b]){const it=p.bag[sel.b],cur=p.eq[it.slot]||null;p.eq[it.slot]=it;pv=snap();p.eq[it.slot]=cur;
-  det=`<b style="color:${col(it)}">${it.n}</b><div class="mut">${RAR[it.rar]} ${SN[it.slot]} · floor ${it.fl} · worth ${worth(it)} fish at camp</div>${stats(it,cur)}${setl(it)}<div class="mut">${cur?'Compared with your '+cur.n:'That slot is empty'}</div><div class="btns"><button class="main" id="eqb">Equip</button><button id="drb">Sell now for ${half(it)} fish</button></div>`}
+ if(sel&&sel.b!==undefined&&p.bag[sel.b]){const it=p.bag[sel.b],cur=p.eq[it.slot]||null;p.eq[it.slot]=it;pv=snap();p.eq[it.slot]=cur;
+  det=`<b style="color:${col(it)}">${it.n}</b><div class="mut">${it.art?`Artifact ${SN[it.slot]} · rank ${rk(it.art)} · yours forever`:`${RAR[it.rar]} ${SN[it.slot]} · floor ${it.fl} · worth ${worth(it)} fish at camp`}</div>${it.art?`<p>${AR[it.art].d}</p>`:''}${stats(it,cur)}${setl(it)}<div class="mut">${cur?'Compared with your '+cur.n:'That slot is empty'}</div><div class="btns"><button class="main" id="eqb">Equip</button>${it.art?'':`<button id="drb">Sell now for ${half(it)} fish</button>`}</div>`}
  else if(sel&&sel.e&&p.eq[sel.e]){const it=p.eq[sel.e];
-  det=`<b style="color:${col(it)}">${it.n}</b><div class="mut">${RAR[it.rar]} ${SN[it.slot]} · equipped</div>${stats(it)}${setl(it)}<div class="btns"><button id="unb" ${p.bag.length>=BAG?'disabled':''}>${p.bag.length>=BAG?'Bag is full':'Unequip'}</button></div>`}
+  det=`<b style="color:${col(it)}">${it.n}</b><div class="mut">${it.art?`Artifact ${SN[it.slot]} · rank ${rk(it.art)}`:RAR[it.rar]+' '+SN[it.slot]} · equipped</div>${it.art?`<p>${AR[it.art].d}</p>`:''}${stats(it)}${setl(it)}<div class="btns"><button id="unb" ${bagN()>=BAG?'disabled':''}>${bagN()>=BAG?'Bag is full':'Unequip'}</button></div>`}
  const cur=snap(),kst=`<div class="kst"><h3>Kitty stats</h3>${SROWS.map(([k,n,u])=>{const v=cur[k],d=pv?pv[k]-v:0,src=k=='lv'?[]:srcs(k);return`<div class="srow" tabindex="0"><span>${n}</span><b>${k=='hp'?p.hp+' / '+v:v+u}${d?` <em class="${d>0?'pos':'neg'}">(${d>0?'+':''}${d}${u})</em>`:''}</b>${src.length?`<div class="tip"><b>${n} comes from</b>${src.map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('')}</div>`:''}</div>`}).join('')}<div class="srow"><span>Experience</span><b>${p.xp} / ${need(p.lv)}</b></div><p class="note">Green and red numbers show what changes if you equip the selected item. Hover or tap a stat to see where it comes from.</p></div>`;
  let bg='';p.bag.forEach((it,i)=>{if(!i||p.bag[i-1].slot!=it.slot)bg+=`<div class="glab">${SN[it.slot]}</div>`;bg+=btn(it,`data-b="${i}"`,sel&&sel.b===i)});
  o.innerHTML=`<div class="card wide bagc"><div class="hd"><h2>Kitty bag</h2><span id="qsh">Quick sell: click a bag item to sell it</span><button id="bx">Close</button></div><div class="two"><div>
- <h3>Artifacts carried</h3><div class="grid">${R.arts.length?R.arts.map(a=>`<button class="slot artb${sel&&sel.a==a?' on':''}" data-a="${a}"><img alt="" src="${pic('a_'+a)}"><span>${AR[a].n}<small>${S.arts.includes(a)?'Brought: lost if caught':'New: escape to keep'}</small></span></button>`).join(''):'<p class="mut">None yet. Find them in chests.</p>'}</div>
  <h3>Equipped</h3><div class="grid">${SLOTS.map(s=>btn(p.eq[s],p.eq[s]?`data-e="${s}"`:'disabled',sel&&sel.e==s,s)).join('')}</div>
- <h3>Bag ${p.bag.length} of ${BAG}</h3><div class="grid">${bg||'<p class="mut">Empty. Gear from chests goes here.</p>'}</div><div id="det">${det}</div></div>${kst}</div></div>`;
+ <h3>Bag ${bagN()} of ${BAG}</h3><div class="grid">${bg||'<p class="mut">Empty. Gear from chests goes here.</p>'}</div><div id="det">${det}</div></div>${kst}</div></div>`;
  o.hidden=false;o.querySelector('.bagc').scrollTop=sc;$('bx').onclick=closePanel;
  const turn=()=>{p.hp=Math.min(p.hp,M());act(0,0);if(!R.over)bag()};
- const equip=i=>{const it=p.bag.splice(i,1)[0],cur=p.eq[it.slot];if(cur)p.bag.push(cur);p.eq[it.slot]=it;msg(`You put on the ${it.n}. Looking claw-some.`,it.set?'set':'r'+it.rar);turn()};
- const unequip=sl=>{if(p.bag.length>=BAG)return msg('Your bag is full.','bad'),render(),bag({e:sl});p.bag.push(p.eq[sl]);msg(`You take off the ${p.eq[sl].n}.`);p.eq[sl]=null;turn()};
- const sell=i=>{const it=p.bag.splice(i,1)[0],g=half(it);R.gold+=g;msg(`You sell the ${it.n} to a passing raccoon for ${g} fish.`,'gold');render();bag()};
+ const equip=i=>{const it=p.bag.splice(i,1)[0],cur=p.eq[it.slot];if(cur)p.bag.push(cur);p.eq[it.slot]=it;msg(`You put on the ${it.n}. Looking claw-some.`,it.art?'art':it.set?'set':'r'+it.rar);turn()};
+ const unequip=sl=>{if(bagN()>=BAG)return msg('Your bag is full.','bad'),render(),bag({e:sl});p.bag.push(p.eq[sl]);msg(`You take off the ${p.eq[sl].n}.`);p.eq[sl]=null;turn()};
+ const sell=i=>{if(p.bag[i].art)return bag({b:i});const it=p.bag.splice(i,1)[0],g=half(it);R.gold+=g;msg(`You sell the ${it.n} to a passing raccoon for ${g} fish.`,'gold');render();bag()};
  const dbl=k=>{const n=Date.now(),d=lastClk.k==k&&n-lastClk.t<400;lastClk={k:d?'':k,t:n};return d};
  o.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const sl=b.dataset.e;dbl('e'+sl)?unequip(sl):bag({e:sl})});
  o.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b;if(qHeld)return sell(i);dbl('b'+i)?equip(i):bag({b:i})});
- o.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>bag({a:b.dataset.a}));
  if($('eqb'))$('eqb').onclick=()=>equip(sel.b);
  if($('drb'))$('drb').onclick=()=>sell(sel.b);
  if($('unb'))$('unb').onclick=()=>unequip(sel.e);
@@ -592,8 +631,8 @@ function ui(){$('bk').textContent=S.bank;if(!R)return;const p=R.p;
  const sp=['crit','ls','dodge','thorns','regen','gold','potion','dbl'].map(k=>[k,st(k)+(k=='crit'?10:0)]).filter(x=>x[1]).map(([k,v])=>LBL[k].replace(' %','')+' '+v+(LBL[k].includes('%')?'%':''));
  const sets=Object.keys(SETS).map(id=>[id,setN(id)]).filter(x=>x[1]>1).map(([id,n])=>SETS[id].n+' set '+n+'/4');
  $('gear').textContent=`${SLOTS.filter(s=>p.eq[s]).length} of 7 slots filled${sp.length?' · '+sp.join(' · '):''}${sets.length?' · '+sets.join(' · '):''}`;
- $('artsb').innerHTML=R.arts.map(a=>`<img alt="${AR[a].n}" title="${AR[a].n}: ${AR[a].d}" src="${pic('a_'+a)}">`).join('');
- $('np').textContent='×'+p.pot+' · P';$('ne').textContent='×'+p.emb+' · E';$('nm').textContent=R.cd?R.cd+' turns':'ready · 1';$('nk').textContent=R.sp?R.sp+' pts · K':'K';$('bs').classList.toggle('main',R.sp>0&&!R.over);$('nb').textContent=p.bag.length+'/'+BAG+' · I';
+ $('artsb').innerHTML=SLOTS.map(s=>R.p.eq[s]&&R.p.eq[s].art).filter(Boolean).map(a=>`<img alt="${AR[a].n}" title="${AR[a].n}: ${AR[a].d}" src="${pic('a_'+a)}">`).join('');
+ $('np').textContent='×'+p.pot+' · P';$('ne').textContent='×'+p.emb+' · E';$('nm').textContent=R.cd?R.cd+' turns':'ready · 1';$('nk').textContent=R.sp?R.sp+' pts · K':'K';$('bs').classList.toggle('main',R.sp>0&&!R.over);$('nb').textContent=bagN()+'/'+BAG+' · I';
  for(const id of['bp','be','bw','bb','bm','bs','bmp'])$(id).disabled=!!R.over;
  const sk_=R.m.indexOf(2);$('stb').hidden=!!R.over||sk_<0||!R.seen[sk_];
  $('sp').hidden=!R.onSt||!!R.over;$('spt').textContent=`Stairs down to floor ${R.fl+1}.`;
@@ -609,11 +648,11 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=
  if(!$('ov').hidden){if(PN&&(k=='Escape'||k=='c'||{bag:'i',map:'m',sk:'k'}[PN]==k)){e.preventDefault();closePanel()}return}
  if(CAMP){const d=KM[k];if(d&&(d[0]||d[1])){e.preventDefault();stopTravel();campMove(...d)}return}
  if(!R)return;stopTravel();
- if(k=='Enter'&&R.onSt){e.preventDefault();goDown()}else if(KM[k]){e.preventDefault();act(...KM[k])}else if(k=='p')potion();else if(k=='e')ember();else if(k=='1')meow();else if(k=='i')bag();else if(k=='m')map();else if(k=='k')skills()});
+ if(k=='Enter'&&R.onSt){e.preventDefault();goDown()}else if(KM[k]){e.preventDefault();act(...KM[k],1)}else if(k=='p')potion();else if(k=='e')ember();else if(k=='1')meow();else if(k=='i')bag();else if(k=='m')map();else if(k=='k')skills()});
 addEventListener('keyup',e=>{if(e.key.toLowerCase()=='q'){qHeld=0;document.body.classList.remove('qs')}});addEventListener('blur',()=>{qHeld=0;document.body.classList.remove('qs')});
 document.fonts&&document.fonts.ready.then(()=>{CIMG=null;if(CAMP)drawCamp();else fit()});
-document.querySelectorAll('#pad button').forEach(b=>b.onclick=()=>{stopTravel();const d=b.dataset.d.split(',').map(Number);if(CAMP){if(d[0]||d[1])campMove(...d)}else act(...d)});
-$('bp').onclick=potion;$('be').onclick=ember;$('bm').onclick=meow;$('bb').onclick=()=>bag();$('bw').onclick=()=>{stopTravel();act(0,0)};$('spg').onclick=goDown;$('bs').onclick=skills;$('mm').onclick=map;$('bmp').onclick=map;$('stb').onclick=()=>{const k=R&&R.m.indexOf(2);if(k>=0)goTo(k%W,k/W|0)};
+document.querySelectorAll('#pad button').forEach(b=>b.onclick=()=>{stopTravel();const d=b.dataset.d.split(',').map(Number);if(CAMP){if(d[0]||d[1])campMove(...d)}else act(...d,1)});
+$('bp').onclick=potion;$('be').onclick=ember;$('bm').onclick=meow;$('bb').onclick=()=>bag();$('bw').onclick=()=>{stopTravel();act(0,0,1)};$('spg').onclick=goDown;$('bs').onclick=skills;$('mm').onclick=map;$('bmp').onclick=map;$('stb').onclick=()=>{const k=R&&R.m.indexOf(2);if(k>=0)goTo(k%W,k/W|0)};
 cv.addEventListener('click',e=>{if(CAMP){const r=cv.getBoundingClientRect();return campGo(Math.floor((e.clientX-r.left)/r.width*24),Math.floor((e.clientY-r.top)/r.height*15))}if(!R||R.over)return;const r=cv.getBoundingClientRect(),p=R.p,ox=p.x-(VW>>1),oy=p.y-(VH>>1);
  goTo(Math.floor((e.clientX-r.left)/r.width*VW)+ox,Math.floor((e.clientY-r.top)/r.height*VH)+oy)});
 draw();slots();
