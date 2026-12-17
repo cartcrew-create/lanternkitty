@@ -146,6 +146,7 @@ const save=()=>{try{localStorage.setItem(SKEY(SLOT),JSON.stringify(S))}catch(e){
 const PAL={h:'#7a4bb8',s:'#f2c79b',c:'#2f9f8f',y:'#ffd23f',b:'#6b4226',w:'#f4f0e8',k:'#2a2233',r:'#e8344e',o:'#f39a3d',g:'#5fcf5f',e:'#ff5fa2',G:'#9ff07a',p:'#ff8fb0'};
 const SH={
 kitty:['.o...o..','.oo.oo..','.ooooo..','.oGoGo.b','.oopoo.y','..ooo..y','.ooooo.o','.o.o.oo.'],
+kitty2:['.o...o..','.oo.oo..','.ooooo..','.oGoGo.b','.oopoo.y','..ooo..y','.ooooo.o','..o.o.o.'],
 mouse:['........','.kk.....','kkkk....','krkkkk..','kkkkkkk.','.kkkkkk.','..k..k.p','.......p'],
 blob:['........','...gg...','..gggg..','.gwgwgg.','.gkgkgg.','gggggggg','gggggggg','........'],
 cuke:['......gg','.....ggg','....gwgg','...gggg.','..gwgg..','.gggg...','gggg....','gg......'],
@@ -187,7 +188,7 @@ ring:['........','...yy...','..yyyy..','.yyyyyy.','.yykkyy.','..yyyy..','...ee..
 amulet:['.e....e.','..e..e..','...ee...','...yy...','..yyyy..','..yyyy..','...yy...','........'],
 armor:['.wwwwww.','wccccccw','wccyccw.','wcyyyccw','wccyccw.','.wccccw.','..wccw..','...ww...']};
 function mk(rows,o={}){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch=='.')return;x.fillStyle=o[ch]||PAL[ch];x.fillRect(i,j,1,1)}));return c}
-const IMG={};for(const k of['kitty','milk','yarn','art','weapon','helmet','armor','gloves','boots','ring','amulet'])IMG[k]=mk(SH[k]);
+const IMG={};for(const k of['kitty','kitty2','milk','yarn','art','weapon','helmet','armor','gloves','boots','ring','amulet'])IMG[k]=mk(SH[k]);
 IMG.dot=mk(SH.dot,{e:'#ff2a2a'});for(const k in SH)if(k.startsWith('a_'))IMG[k]=mk(SH[k],{b:'#c48a4a',k:k=='a_hair'?'#6a6478':'#2a2233',h:'#b07cff'});IMG.stairs=mk(SH.stairs,{w:'#ffd23f'});['#9a6230','#b8c0d0','#ffcf3f'].forEach((b,i)=>IMG['c'+i]=mk(SH.chest,{b}));
 const URL_={};const pic=k=>URL_[k]||(URL_[k]=(()=>{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(IMG[k],0,0,24,24);return c.toDataURL()})());
 const MON=[
@@ -233,7 +234,8 @@ const ARTS=[
 {id:'nip',sl:'amulet',n:'Catnip Pouch',d:'Heals you as you walk.',s:{hp:5,regen:3},g:{hp:3,regen:.6}},
 {id:'tag',sl:'amulet',n:'Name Tag of Destiny',d:'Chests have a chance to be one tier better.',s:{hp:5,chest:15},g:{hp:3,chest:3}}];
 const AR=Object.fromEntries(ARTS.map(a=>[a.id,a])),AMAX=10,rk=id=>S.rk[id]||1,acost=id=>25*rk(id)*(rk(id)+1);
-const astats=(id,r=rk(id))=>{const a=AR[id],o={};for(const k of new Set([...Object.keys(a.s),...Object.keys(a.g)]))o[k]=Math.floor((a.s[k]||0)+(a.g[k]||0)*(r-1));return o};
+const astats=(id,r=rk(id))=>{const a=AR[id],o={},F=3*r;for(const k of new Set([...Object.keys(a.s),...Object.keys(a.g)]))o[k]=Math.floor((a.s[k]||0)+(a.g[k]||0)*(r-1));
+ const b=BASE[a.sl],[k,bb,aa]=b||['crit',.3,3],v=Math.round(aa+F*bb)+1;o[k]=(o[k]||0)+v;return o};
 const artItem=id=>({k:'item',slot:AR[id].sl,rar:4,art:id,base:{},mods:astats(id),fl:0,set:null,n:AR[id].n});
 const SK=[
 {id:'sharp',b:0,n:'Sharp Swipes',d:'+2 attack per rank.',max:3,s:{atk:2}},
@@ -505,15 +507,15 @@ const cAt=(x,y)=>CST.find(s=>x>=s.r[0]&&x<s.r[0]+s.r[2]&&y>=s.r[1]&&y<s.r[1]+s.r
 const cSolid=(x,y)=>x<0||y<0||x>=24||y>=15||y<3||cAt(x,y)||CSOL.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h);
 function camp(){stopTravel();R=null;PN=0;$('ov').hidden=true;CAMP={x:12,y:4};cv.width=384;cv.height=240;for(const id of['sp','stb','mm'])$(id).hidden=true;
  for(const id of['bp','be','bw','bb','bm','bs','bmp'])$(id).disabled=true;drawCamp();campHint();$('bk').textContent=S.bank}
-function drawCamp(){if(!CAMP)return;if(!CIMG)CIMG=buildCamp();ctx.imageSmoothingEnabled=false;ctx.drawImage(CIMG,0,0);const X=CAMP.x*16,Y=CAMP.y*16;
- ctx.fillStyle='rgba(10,20,10,.35)';ctx.beginPath();ctx.ellipse(X+8,Y+15,7,2,0,0,7);ctx.fill();ctx.drawImage(IMG.kitty,X,Y,16,16)}
+function drawCamp(){if(!CAMP)return;if(!CIMG)CIMG=buildCamp();ctx.imageSmoothingEnabled=false;ctx.drawImage(CIMG,0,0);const a=anim(CAMP),X=Math.round(a.x*16),Y=Math.round(a.y*16);if(a.mv&&!CAMP.mvd){CAMP.mvd=1;CAMP.n=(CAMP.n||0)+1}if(!a.mv)CAMP.mvd=0;
+ ctx.fillStyle='rgba(10,20,10,.35)';ctx.beginPath();ctx.ellipse(X+8,Y+15,7,2,0,0,7);ctx.fill();spr(a.mv&&CAMP.n%2?IMG.kitty2:IMG.kitty,X,Y-a.hop-(a.mv?0:bobT%2),CAMP.f)}
 function campHint(){const{x,y}=CAMP,near=CST.find(s=>{const[a,b,w,h]=s.r;return Math.max(a-x,0,x-(a+w-1))+Math.max(b-y,0,y-(b+h-1))<=1});
  $('hint').hidden=!near;if(near)$('hint').textContent=`${near.n}: ${near.h}.`}
 function campMove(dx,dy){const nx=CAMP.x+dx,ny=CAMP.y+dy,s=cAt(nx,ny);if(s)return interact(s.id);if(cSolid(nx,ny))return;CAMP.x=nx;CAMP.y=ny;drawCamp();campHint()}
 function campGo(tx,ty){stopTravel();const s=cAt(tx,ty);if(s)return interact(s.id);if(cSolid(tx,ty))return;
  const k0=CAMP.y*24+CAMP.x,tg=ty*24+tx,prev=new Map([[k0,-1]]),q=[k0];for(let h=0;h<q.length&&!prev.has(tg);h++){const k=q[h],x=k%24,y=k/24|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b,nk=ny*24+nx;if(!cSolid(nx,ny)&&!prev.has(nk)){prev.set(nk,k);q.push(nk)}}}
  if(!prev.has(tg))return;const pa=[];for(let k=tg;k!=k0;k=prev.get(k))pa.unshift(k);
- trav=setInterval(()=>{if(!CAMP||!pa.length||!$('ov').hidden)return stopTravel();const k=pa.shift();CAMP.x=k%24;CAMP.y=k/24|0;drawCamp();campHint()},80)}
+ trav=setInterval(()=>{if(!CAMP||!pa.length||!$('ov').hidden)return stopTravel();const k=pa.shift();CAMP.x=k%24;CAMP.y=k/24|0;drawCamp();campHint()},95)}
 function interact(id){stopTravel();if(id=='cave')diveCard();else if(id=='shop')shopPanel();else if(id=='trophy')trophyPanel();else if(id=='post')postPanel();else if(id=='notice')noticePanel();else if(id=='basket')slots();
  else if(id=='cat'){PN='cat';const o=$('ov');o.innerHTML=`<div class="card"><h2>${pick(MTIT)}</h2><p>"${pick(HINTS)}"</p><div class="btns2"><button class="main" id="cx">...okay, Midnight</button></div></div>`;o.hidden=false;$('cx').onclick=closePanel;$('cx').focus()}
  else{$('hint').hidden=false;$('hint').textContent='Campfire: cozy, but too hot to nap in.'}}
@@ -610,22 +612,29 @@ function goTo(tx,ty){stopTravel();if(!R||R.over)return;const p=R.p;if(tx==p.x&&t
   if(Math.abs(nx-p.x)+Math.abs(ny-p.y)!=1)return stopTravel();act(nx-p.x,ny-p.y);
   if(R.over||R.fl!=f||R.ev||p.hp<hp||seenMons()>m0||((p.x!=nx||p.y!=ny)&&!monAt(nx,ny)))stopTravel()};
  trav=setInterval(step,90);step()}
-function render(){draw();ui()}
+const AD=85;let bobT=-1,animEnd=0;const now=()=>performance.now();
+function anim(e,dflt=1){const t=now();if(e._lx===undefined){e._lx=e.x;e._ly=e.y;e.ax=e.x;e.ay=e.y;e.at=0;e.f=dflt}
+ if(e._lx!==e.x||e._ly!==e.y){const d=Math.abs(e.x-e._lx)+Math.abs(e.y-e._ly);if(e.x!=e._lx)e.f=e.x>e._lx?1:-1;e.ax=d==1?e._lx:e.x;e.ay=d==1?e._ly:e.y;e.at=d==1?t:0;e._lx=e.x;e._ly=e.y;animEnd=Math.max(animEnd,t+AD)}
+ const k=Math.min(1,(t-e.at)/AD);return{x:e.ax+(e.x-e.ax)*k,y:e.ay+(e.y-e.ay)*k,hop:k<1?Math.round(Math.sin(Math.PI*k)*3):0,mv:k<1}}
+function spr(img,X,Y,f){if(f<0){ctx.save();ctx.translate(X+T,Y);ctx.scale(-1,1);ctx.drawImage(img,0,0,T,T);ctx.restore()}else ctx.drawImage(img,X,Y,T,T)}
+function loop(){const t=now(),b=Math.floor(t/420);if(t<animEnd+20||b!=bobT){bobT=b;if(CAMP)drawCamp();else if(R)draw()}requestAnimationFrame(loop)}
+function render(){draw();ui();if(R)drawMap($('mm'),3)}
 function draw(){ctx.fillStyle='#0c0712';ctx.fillRect(0,0,cv.width,cv.height);if(!R)return;
- const p=R.p,ox=p.x-(VW>>1),oy=p.y-(VH>>1),vis=k=>R.vis.has(k),sr=sight()+1;ctx.imageSmoothingEnabled=false;
- for(let j=0;j<VH;j++)for(let i=0;i<VW;i++){const x=ox+i,y=oy+j,k=y*W+x;if(x<0||y<0||x>=W||y>=H||!R.seen[k])continue;const t=R.m[k],X=i*T,Y=j*T,h=(x*73+y*151)%7;
+ const p=R.p,pa=anim(p),cx=pa.x-(VW>>1),cy=pa.y-(VH>>1),ox=Math.floor(cx),oy=Math.floor(cy),sx=Math.round((cx-ox)*T),sy=Math.round((cy-oy)*T),vis=k=>R.vis.has(k),sr=sight()+1,bob=bobT%2;ctx.imageSmoothingEnabled=false;
+ for(let j=0;j<=VH;j++)for(let i=0;i<=VW;i++){const x=ox+i,y=oy+j,k=y*W+x;if(x<0||y<0||x>=W||y>=H||!R.seen[k])continue;const t=R.m[k],X=i*T-sx,Y=j*T-sy,h=(x*73+y*151)%7;
   if(t==1){ctx.fillStyle=h<2?'#46305f':'#3b2852';ctx.fillRect(X,Y,T,T);if(tile(x,y+1)!=1){ctx.fillStyle='#2c1d3e';ctx.fillRect(X,Y+10,T,6);ctx.fillStyle='#5a417a';ctx.fillRect(X,Y+9,T,1)}else{ctx.fillStyle='#55407a';ctx.fillRect(X+2+h,Y+3,3,2)}}
   else{ctx.fillStyle='#22172e';ctx.fillRect(X,Y,T,T);if(h==0){ctx.fillStyle='#2f2140';ctx.fillRect(X+4,Y+9,3,2)}if(h==3){ctx.fillStyle='#4a3a2a';ctx.fillRect(X+10,Y+4,2,2);ctx.fillRect(X+12,Y+6,1,1)}
    if(t==2){ctx.fillStyle='#0a0510';ctx.fillRect(X+2,Y+2,12,12);ctx.fillStyle='#8a6fb0';for(let s=0;s<4;s++)ctx.fillRect(X+3+s*2,Y+4+s*2,10-s*2,1)}}
   const d=Math.hypot(x-p.x,y-p.y)/sr;ctx.fillStyle=vis(k)?`rgba(8,4,14,${(d*d*.6).toFixed(2)})`:'rgba(8,4,14,.66)';ctx.fillRect(X,Y,T,T)}
- const at=(e,img)=>{const i=e.x-ox,j=e.y-oy;if(i<0||j<0||i>=VW||j>=VH||!vis(e.y*W+e.x))return;ctx.drawImage(img,i*T,j*T,T,T);return[i*T,j*T]};
+ const at=(e,img)=>{const i=e.x-ox,j=e.y-oy;if(i<-1||j<-1||i>VW||j>VH||!vis(e.y*W+e.x))return;ctx.drawImage(img,i*T-sx,j*T-sy,T,T);return[i*T-sx,j*T-sy]};
+ const atm=(e,img)=>{const a=anim(e,-1);if(!vis(e.y*W+e.x))return;const X=Math.round((a.x-ox)*T)-sx,Y=Math.round((a.y-oy)*T)-sy;if(X<-T||Y<-T||X>VW*T||Y>VH*T)return;spr(img,X,Y-a.hop-(a.mv||e.stun?0:((e.x*7+e.y*3+bob)%2)),e.f);return[X,Y]};
  for(const t of R.items)at(t,t.k=='chest'?IMG['c'+Math.min(2,t.t+sk('luck'))]:IMG.dot);
- for(const mo of R.mons){if(mo.el&&vis(mo.y*W+mo.x)){const X=(mo.x-ox)*T,Y=(mo.y-oy)*T,c={fast:'127,214,255',armor:'220,220,240',vamp:'232,52,78',boom:'255,140,40'}[mo.el],g=ctx.createRadialGradient(X+8,Y+8,2,X+8,Y+8,12);g.addColorStop(0,`rgba(${c},.8)`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.fillRect(X-4,Y-4,24,24)}const q=at(mo,mo.img);if(!q)continue;const[X,Y]=q;
+ for(const mo of R.mons){if(mo.el&&vis(mo.y*W+mo.x)){const a=anim(mo,-1),X=Math.round((a.x-ox)*T)-sx,Y=Math.round((a.y-oy)*T)-sy,c={fast:'127,214,255',armor:'220,220,240',vamp:'232,52,78',boom:'255,140,40'}[mo.el],g=ctx.createRadialGradient(X+8,Y+8,2,X+8,Y+8,12);g.addColorStop(0,`rgba(${c},.8)`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.fillRect(X-4,Y-4,24,24)}const q=atm(mo,mo.img);if(!q)continue;const[X,Y]=q;
   if(mo.boss){ctx.fillStyle='#ffd23f';ctx.fillRect(X+3,Y-1,10,2);ctx.fillRect(X+3,Y-3,2,2);ctx.fillRect(X+7,Y-3,2,2);ctx.fillRect(X+11,Y-3,2,2)}
   if(mo.stun){ctx.fillStyle='#7fd6ff';ctx.fillRect(X+13,Y+1,2,4);ctx.fillRect(X+13,Y+6,2,2)}
   if(mo.hp<mo.mhp){ctx.fillStyle='#000';ctx.fillRect(X+1,Y+T-2,14,2);ctx.fillStyle='#ff5fa2';ctx.fillRect(X+1,Y+T-2,Math.ceil(14*mo.hp/mo.mhp),2)}}
- const px=(p.x-ox)*T,py=(p.y-oy)*T,g=ctx.createRadialGradient(px+14,py+10,1,px+14,py+10,22);g.addColorStop(0,'rgba(255,210,63,.35)');g.addColorStop(1,'rgba(255,210,63,0)');ctx.fillStyle=g;ctx.fillRect(px-16,py-16,T*3,T*3);
- ctx.drawImage(IMG.kitty,px,py,T,T);drawMap($('mm'),3)}
+ const px=Math.round((pa.x-ox)*T)-sx,py=Math.round((pa.y-oy)*T)-sy,g=ctx.createRadialGradient(px+14,py+10,1,px+14,py+10,22);g.addColorStop(0,'rgba(255,210,63,.35)');g.addColorStop(1,'rgba(255,210,63,0)');ctx.fillStyle=g;ctx.fillRect(px-16,py-16,T*3,T*3);
+ spr(pa.mv&&p.steps%2?IMG.kitty2:IMG.kitty,px,py-pa.hop-(pa.mv?0:bob),p.f)}
 function ui(){$('bk').textContent=S.bank;if(!R)return;const p=R.p;
  $('fl').textContent=`Floor ${R.fl} of ${LAST}`;$('lv').textContent=`Level ${p.lv}`;$('hpt').textContent=`${p.hp} / ${M()}`;$('hpb').style.width=100*p.hp/M()+'%';
  $('xpt').textContent=`${p.xp} / ${need(p.lv)}`;$('xpb').style.width=100*p.xp/need(p.lv)+'%';$('at').textContent=atk();$('df').textContent=def();$('gd').textContent=R.gold;
@@ -657,7 +666,7 @@ $('bp').onclick=potion;$('be').onclick=ember;$('bm').onclick=meow;$('bb').onclic
 cv.addEventListener('click',e=>{if(CAMP){const r=cv.getBoundingClientRect();return campGo(Math.floor((e.clientX-r.left)/r.width*24),Math.floor((e.clientY-r.top)/r.height*15))}if(!R||R.over)return;const r=cv.getBoundingClientRect(),p=R.p,ox=p.x-(VW>>1),oy=p.y-(VH>>1);
  goTo(Math.floor((e.clientX-r.left)/r.width*VW)+ox,Math.floor((e.clientY-r.top)/r.height*VH)+oy)});
 try{if(localStorage.getItem('lanternkitty-nopad'))document.body.classList.add('nopad')}catch(e){}
-draw();slots();
+draw();slots();if(typeof requestAnimationFrame=='function')requestAnimationFrame(loop);
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
