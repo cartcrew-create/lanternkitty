@@ -61,9 +61,9 @@ aside{display:flex;flex-direction:column;gap:12px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:15px}
 .stats b{color:var(--gold)}
 .gear{font-size:14px;color:var(--dim);margin-top:8px}
-.acts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin-top:8px}
 .acts button{font-size:18px;min-height:54px;padding:4px 2px;line-height:1.15}.acts small{display:block;font-size:12px;color:var(--dim);font-family:Inter,sans-serif}
-@media(max-width:600px){.acts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 button{font-size:17px;min-height:44px;border-radius:8px;border:2px solid var(--line);background:#3a2552;color:var(--ink);cursor:pointer;padding:6px 10px}
 button:hover:not(:disabled){background:#4a3068}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -75,8 +75,8 @@ main{align-items:start}.logbox{height:15em;overflow-y:auto}
 #log .r1{color:#6fb3ff}#log .r2{color:var(--gold)}#log .r3,#log .art{color:var(--acc)}#log .good{color:var(--moss)}#log .bad{color:#ff8a8a}#log .gold{color:var(--gold)}#log .set{color:#4fe0c0}
 #pad{display:none;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin-top:10px}
 #pad button{font-size:22px;min-height:56px}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#pad{display:grid}}
-@media(pointer:coarse){#pad{display:grid}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){#pad{display:grid}}body.nopad #pad{display:none!important}
 #ov{position:fixed;inset:0;background:rgba(10,5,16,.86);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;z-index:5}
 #ov[hidden]{display:none}
 .card{background:var(--pan);border:3px solid var(--line);border-radius:14px;padding:22px;max-width:600px;width:100%;max-height:100%;overflow:auto}
@@ -542,7 +542,8 @@ function noticePanel(){
  <h3>How to play</h3><p>Each run starts on floor 1 with fresh gear. Walk into foes to scratch them, or click a tile to walk there. Monsters drop only fish; everything else hides in wooden, silver and golden chests. Glowing elite monsters are tougher and drop a shiny chest.</p>
  <p>Gear goes into your 30-slot bag (I). Double-click to equip, hold Q and click to quick sell. Matching Alley Cat, House Cat or Lucky Cat pieces give set bonuses. Artifacts are special gear you keep forever, even if you get caught; pick your starting ones at the trophy windowsill and upgrade them at the scratching post. Each level gives a skill point (K); the tree resets every run.</p>
  <p>Step on the stairs and press Enter to go deeper. Bosses guard floors 10 and 20, and the Vacuum King guards the Legendary Red Dot on floor 30. Tug a yarn ball (E) to escape and bank your fish. If you get caught, you keep only a fifth of your fish and lose your gear, but never your artifacts.</p>
- <h3>Controls</h3><p>Arrows or WASD move, or click a tile. P drinks milk, R rests, 1 meows, I opens the bag, K opens skills, M opens the map, E tugs a yarn ball, Enter takes the stairs, C or Esc closes windows.</p></div>`,null,'notice')}
+ <h3>Controls</h3><p>Arrows or WASD move, or click a tile. P drinks milk, R rests, 1 meows, I opens the bag, K opens skills, M opens the map, E tugs a yarn ball, Enter takes the stairs, C or Esc closes windows.</p>${matchMedia('(pointer:coarse)').matches?`<h3>Touch screen</h3><p>The on-screen arrow pad is ${document.body.classList.contains('nopad')?'hidden':'shown'}. You can always tap a tile to walk there.</p><button id="padt">${document.body.classList.contains('nopad')?'Show':'Hide'} arrow pad</button>`:''}</div>`,null,'notice');
+ if($('padt'))$('padt').onclick=()=>{const h=document.body.classList.toggle('nopad');try{localStorage.setItem('lanternkitty-nopad',h?'1':'')}catch(e){}fit();noticePanel()}}
 function slots(del){const o=$('ov');R=null;draw();
  o.innerHTML=`<div class="card"><h2>Choose a save slot</h2><p class="mut">Saves live in this browser on this device.</p><div class="slots">${[1,2,3].map(n=>{const d=rd(SKEY(n));return`<div class="up"><div><b>Slot ${n}</b><small>${d?`${d.bank||0} fish · deepest floor ${d.best||'none'} · ${(d.arts||[]).length} artifacts${d.wins?' · '+d.wins+' Red Dots':''}`:'Empty'}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap">${d?`<button data-x="${n}">${del==n?'Really delete?':'Delete'}</button>`:''}<button class="main" data-s="${n}">${d?'Play':'New game'}</button></div></div>`}).join('')}</div></div>`;
  o.hidden=false;o.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{load(+b.dataset.s);save();camp()});
@@ -655,6 +656,7 @@ document.querySelectorAll('#pad button').forEach(b=>b.onclick=()=>{stopTravel();
 $('bp').onclick=potion;$('be').onclick=ember;$('bm').onclick=meow;$('bb').onclick=()=>bag();$('bw').onclick=()=>{stopTravel();act(0,0,1)};$('spg').onclick=goDown;$('bs').onclick=skills;$('mm').onclick=map;$('bmp').onclick=map;$('stb').onclick=()=>{const k=R&&R.m.indexOf(2);if(k>=0)goTo(k%W,k/W|0)};
 cv.addEventListener('click',e=>{if(CAMP){const r=cv.getBoundingClientRect();return campGo(Math.floor((e.clientX-r.left)/r.width*24),Math.floor((e.clientY-r.top)/r.height*15))}if(!R||R.over)return;const r=cv.getBoundingClientRect(),p=R.p,ox=p.x-(VW>>1),oy=p.y-(VH>>1);
  goTo(Math.floor((e.clientX-r.left)/r.width*VW)+ox,Math.floor((e.clientY-r.top)/r.height*VH)+oy)});
+try{if(localStorage.getItem('lanternkitty-nopad'))document.body.classList.add('nopad')}catch(e){}
 draw();slots();
 }
 </script>
