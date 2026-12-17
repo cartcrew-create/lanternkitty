@@ -113,9 +113,10 @@ main{align-items:start}.logbox{height:15em;overflow-y:auto}
 #qsh{display:none;color:var(--gold);font-size:14px}body.qs #qsh{display:inline}
 .btns2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.bigart{width:72px;height:72px;image-rendering:pixelated;display:block;margin:8px auto;filter:drop-shadow(0 0 10px #ff5fa2)}.set{color:#4fe0c0}#det .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .pos{color:var(--moss)}.neg{color:#ff8a8a}.mut{color:var(--dim);font-size:14px}.pink{color:var(--acc)}
+header .sndb{margin-left:auto;font-size:14px;min-height:36px;padding:4px 12px}#vol{width:100%;max-width:260px;accent-color:var(--acc)}
 details{margin-top:14px;color:var(--dim);font-size:15px}summary{cursor:pointer;color:var(--ink)}
 </style></head><body>
-<header><h1>LanternKitty</h1><p>Thirty floors down the Cat-acombs. Curiosity hasn't caught this cat yet.</p></header>
+<header><h1>LanternKitty</h1><p>Thirty floors down the Cat-acombs. Curiosity hasn't caught this cat yet.</p><button id="snd" class="sndb" aria-label="Toggle sound">Sound on</button></header>
 <main>
  <section id="view"><div class="cvw"><canvas id="cv" aria-label="Dungeon map. Click a tile to walk there."></canvas>
   <div id="sp" hidden><span id="spt"></span><button class="main" id="spg">Go down (Enter)</button><small>or walk away to stay</small></div><div id="hint" hidden></div><button id="stb" hidden><img alt="" id="sti">Stairs</button><canvas id="mm" aria-label="Mini-map. Click to open the full map."></canvas></div>
@@ -188,7 +189,7 @@ ring:['........','...yy...','..yyyy..','.yyyyyy.','.yykkyy.','..yyyy..','...ee..
 amulet:['.e....e.','..e..e..','...ee...','...yy...','..yyyy..','..yyyy..','...yy...','........'],
 armor:['.wwwwww.','wccccccw','wccyccw.','wcyyyccw','wccyccw.','.wccccw.','..wccw..','...ww...']};
 function mk(rows,o={}){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch=='.')return;x.fillStyle=o[ch]||PAL[ch];x.fillRect(i,j,1,1)}));return c}
-const IMG={};for(const k of['kitty','kitty2','milk','yarn','art','weapon','helmet','armor','gloves','boots','ring','amulet'])IMG[k]=mk(SH[k]);
+const IMG={};['#f39a3d','#2a2233','#f4f0e8','#9a9aa8','#d9905a','#c9c2d6'].forEach((c,i)=>IMG['pk'+i]=mk(SH.kitty,{o:c,y:'#ffd23f'}));for(const k of['kitty','kitty2','milk','yarn','art','weapon','helmet','armor','gloves','boots','ring','amulet'])IMG[k]=mk(SH[k]);
 IMG.dot=mk(SH.dot,{e:'#ff2a2a'});for(const k in SH)if(k.startsWith('a_'))IMG[k]=mk(SH[k],{b:'#c48a4a',k:k=='a_hair'?'#6a6478':'#2a2233',h:'#b07cff'});IMG.stairs=mk(SH.stairs,{w:'#ffd23f'});['#9a6230','#b8c0d0','#ffcf3f'].forEach((b,i)=>IMG['c'+i]=mk(SH.chest,{b}));
 const URL_={};const pic=k=>URL_[k]||(URL_[k]=(()=>{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(IMG[k],0,0,24,24);return c.toDataURL()})());
 const MON=[
@@ -287,7 +288,7 @@ function newRun(sf){const u=k=>S.up[k]||0;sf=typeof sf=='number'?sf:1;
  R={fl:sf-1,gold:0,kills:0,log:[],over:0,cd:0,used9:0,sp:0,sk:{},feet:0,arts:[],hc:0,p:{x:0,y:0,mhp:30+8*u('hp'),ba:5+u('atk'),bd:1+u('def'),lv:1,xp:0,pot:1+u('pot'),emb:1,sight:4+u('lan'),eq:{},bag:[],steps:0}};
  for(const a of S.eqa)if(S.arts.includes(a))R.p.eq[AR[a].sl]=artItem(a);
  R.p.hp=M();$('ov').hidden=true;descend()}
-function descend(){stopTravel();R.fl++;R.feet=0;S.best=Math.max(S.best,R.fl);save();gen(R.fl);
+function descend(){stopTravel();if(R.fl)sfx(BOSSES[R.fl+1]?'boss':'stairs');R.fl++;R.feet=0;S.best=Math.max(S.best,R.fl);save();gen(R.fl);
  const B=BOSSES[R.fl];msg(B?B.intro:R.fl==1?'You slip into the Cat-acombs. Time to get your paws dirty.':pick([`You pad down to floor ${R.fl}. Paw-sitively spooky.`,`Floor ${R.fl}. Curiosity leads you deeper.`,`Floor ${R.fl}. You've got to be kitten me, more stairs?`,`Floor ${R.fl}. Fur-ther and fur-ther down.`,`Floor ${R.fl}. Something smells fishy down here.`]),B?'bad':'');fov();render()}
 function gen(fl){const m=new Array(W*H).fill(1),rooms=[];
  for(let t=0;t<120&&rooms.length<10;t++){const w=4+ri(6),h=3+ri(5),x=1+ri(W-w-2),y=1+ri(H-h-2);
@@ -313,7 +314,7 @@ function fov(){const p=R.p,r=sight();R.vis.clear();
  for(let y=p.y-r;y<=p.y+r;y++)for(let x=p.x-r;x<=p.x+r;x++){if(x<0||y<0||x>=W||y>=H||Math.hypot(x-p.x,y-p.y)>r+.5)continue;if(los(p.x,p.y,x,y)){const k=y*W+x;R.vis.add(k);R.seen[k]=1}}}
 function hit(a,d,cc=10,cm=2,en=0){const x=en?Math.max(Math.ceil(a*.25),a-Math.round(d*.8)+ri(3)-1):Math.max(1,a-d+ri(3)-1),c=Math.random()*100<cc;return[c?x*cm:x,c]}
 function strike(mo){const p=R.p,cm=sk('cata')?3:2,first=!mo.hitP;let[d,c]=hit(atk(),mo.df,cc(),cm);mo.hitP=1;
- if(first&&st('velv')&&!c){d*=cm;c=true}if(first&&st('pnc')){d=Math.round(d*(1+st('pnc')/100));msg(`Pounce! A flying first strike.`,'good')}
+ if(first&&st('velv')&&!c){d*=cm;c=true}sfx(c?'crit':'swipe');if(first&&st('pnc')){d=Math.round(d*(1+st('pnc')/100));msg(`Pounce! A flying first strike.`,'good')}
  if(has('splint')&&++R.hc%3==0){d*=2;msg('Splinter strike! Double damage.','good')}mo.hp-=d;mo.aw=1;
  msg(c?`MEOW! Critical scratch on ${nm(mo)} for ${d}!`:pick([`You swipe ${nm(mo)} for ${d}.`,`Claw-some hit on ${nm(mo)} for ${d}.`,`You bat ${nm(mo)} for ${d}.`,`You pounce on ${nm(mo)} for ${d}.`]),c?'good':'');
  const ls=st('ls');if(ls)p.hp=Math.min(M(),p.hp+Math.ceil(d*ls/100));if(mo.hp<=0)kill(mo)}
@@ -343,7 +344,7 @@ function openChest(c){const fl=R.fl,p=R.p,got=[],arts=[];
   else if(it.k=='yarn'){p.emb++;got.push('a yarn ball of return')}
   else if(it.k=='art'){if(!S.arts.includes(it.id)){S.arts.push(it.id);if(!S.eqa.some(b=>AR[b].sl==AR[it.id].sl))S.eqa.push(it.id);save();R.arts.push(it.id);arts.push(AR[it.id]);p.bag.push(artItem(it.id))}}
   else if(bagN()<BAG){p.bag.push(it);got.push(it.n)}else left.push(it)}
- msg(`You paw open the ${['wooden','silver','golden'][Math.min(2,c.t+sk('luck'))]} chest: ${got.join(', ')}.`,c.t?'r'+(c.t+1):'gold');
+ sfx(arts.length?'art':'chest'+Math.min(2,c.t+sk('luck')));msg(`You paw open the ${['wooden','silver','golden'][Math.min(2,c.t+sk('luck'))]} chest: ${got.join(', ')}.`,c.t?'r'+(c.t+1):'gold');
  for(const a of arts)msg(`ARTIFACT! The ${a.n} (${SN[a.sl]}): ${a.d} It's yours fur-ever and is in your bag.`,'art');
  if(left.length){c.loot=left;msg(`Your bag is stuffed like a cat in a box. ${left.length} item${left.length>1?'s stay':' stays'} in the chest.`,'bad')}else R.items.splice(R.items.indexOf(c),1);
  R.ev=1;if(arts.length)artPop(arts[arts.length-1])}
@@ -352,35 +353,35 @@ function hurt(d,by){const p=R.p;p.hp-=d;if(p.hp>0)return 0;
  if(has('nine')&&!R.used9){R.used9=1;p.hp=Math.ceil(M()/3);msg(`Your Ninth Life glows! You land on your feet with ${p.hp} health.`,'art');return 0}
  if(sk('feet')&&!R.feet){R.feet=1;p.hp=1;msg('You land on your feet with 1 health! Cats always do.','good');return 0}
  p.hp=0;end('dead',by);return 1}
-function kill(mo){R.mons.splice(R.mons.indexOf(mo),1);R.kills++;const g=Math.round((R.fl+ri(3+R.fl*2))*(mo.boss?5:1)*(1+st('gold')/100));R.gold+=g;
+function kill(mo){R.mons.splice(R.mons.indexOf(mo),1);R.kills++;sfx('kill');const g=Math.round((R.fl+ri(3+R.fl*2))*(mo.boss?5:1)*(1+st('gold')/100));R.gold+=g;
  msg(`${cap(nm(mo))} is defeated. ${pick(['Meow-velous!','Claw-some!','Purr-fect!','Hiss-terical!'])} +${mo.xp} XP, +${g} fish.`,'gold');
  if(mo.boss){if(R.fl==LAST){R.items.push({k:'dot',x:mo.x,y:mo.y});msg('The Vacuum King sputters out. A tiny red dot glows where it stood. Pounce on it!','good')}
   else{R.items.push({k:'chest',t:2,boss:1,x:mo.x,y:mo.y});msg(`${cap(nm(mo))} leaves a golden chest behind. The stairs are clear!`,'good')}}
  else if(mo.el){R.items.push({k:'chest',t:Math.random()<.5?1:2,x:mo.x,y:mo.y});msg('It drops a shiny chest!','good')}
- const p=R.p;p.xp+=Math.round(mo.xp*(1+st('xp')/100));while(p.xp>=need(p.lv)){p.xp-=need(p.lv);p.lv++;p.mhp+=4;p.ba+=1;if(p.lv%2==0)p.bd+=1;p.hp=Math.min(M(),p.hp+Math.ceil(M()/4));R.sp++;msg(`Level ${p.lv}! Purr-fect. You feel fur-ocious. +1 skill point (press K).`,'good')}
+ const p=R.p,lv0=p.lv;p.xp+=Math.round(mo.xp*(1+st('xp')/100));while(p.xp>=need(p.lv)){p.xp-=need(p.lv);p.lv++;p.mhp+=4;p.ba+=1;if(p.lv%2==0)p.bd+=1;p.hp=Math.min(M(),p.hp+Math.ceil(M()/4));R.sp++;msg(`Level ${p.lv}! Purr-fect. You feel fur-ocious. +1 skill point (press K).`,'good')}if(p.lv>lv0)party(p.lv);
  if(mo.el=='boom'&&Math.abs(mo.x-p.x)+Math.abs(mo.y-p.y)<=2&&!R.over){const d=Math.round(mo.at*.8);msg(`${cap(nm(mo))} explodes in a fur-ball of fury for ${d}!`,'bad');hurt(d,nm(mo))}}
 function monsTurn(){
  for(const mo of[...R.mons]){if(!R.mons.includes(mo))continue;if(R.vis.has(mo.y*W+mo.x))mo.aw=1;if(!mo.aw)continue;if(mo.stun){mo.stun--;continue}
   for(let a=0;a<(mo.el=='fast'?2:1);a++){if(R.over||!R.mons.includes(mo))break;monAct(mo)}
   if(R.over)return}}
 function monAct(mo){const p=R.p,dx=p.x-mo.x,dy=p.y-mo.y;
- if(Math.abs(dx)+Math.abs(dy)==1){if(Math.random()*100<Math.min(50,st('dodge'))){msg(`Purr-kour! You dodge ${nm(mo)}.`,'good');return}
+ if(Math.abs(dx)+Math.abs(dy)==1){if(Math.random()*100<Math.min(50,st('dodge'))){msg(`Purr-kour! You dodge ${nm(mo)}.`,'good');sfx('dodge');return}
   const[d,c]=hit(mo.at,def(),10,2,1);msg(c?`Hiss! ${cap(nm(mo))} ${mo.v} you for a critical ${d}!`:`${cap(nm(mo))} ${mo.v} you for ${d}.`,'bad');
-  if(mo.el=='vamp')mo.hp=Math.min(mo.mhp,mo.hp+Math.ceil(d/2));if(hurt(d,nm(mo)))return;
+  sfx('hurt');if(mo.el=='vamp')mo.hp=Math.min(mo.mhp,mo.hp+Math.ceil(d/2));if(hurt(d,nm(mo)))return;
   const th=st('thorns');if(th){mo.hp-=th;if(mo.hp<=0){msg(`Your hiss-y thorns finish ${nm(mo)}.`,'good');kill(mo)}}return}
  if(mo.boss&&R.fl<LAST&&Math.abs(dx)+Math.abs(dy)>6)return;
  let opts=[[Math.sign(dx),0],[0,Math.sign(dy)]];if(Math.abs(dy)>Math.abs(dx))opts.reverse();
  if(mo.er&&Math.random()<.4)opts=[[1,0],[-1,0],[0,1],[0,-1]].sort(()=>Math.random()-.5);
  for(const[ox,oy]of opts){if(!ox&&!oy)continue;const nx=mo.x+ox,ny=mo.y+oy;if(tile(nx,ny)!=1&&!monAt(nx,ny)&&!(nx==p.x&&ny==p.y)){mo.x=nx;mo.y=ny;break}}}
 function potion(){if(!R||R.over)return;const p=R.p;if(!p.pot)return msg('No milk left. Cat-astrophic.','bad'),render();if(p.hp>=M())return msg("You're already purr-fectly healthy."),render();
- p.pot--;const h=Math.min(M()-p.hp,Math.round((10+M()*.4)*(1+st('potion')/100)));p.hp+=h;msg(`Feline good! The milk restores ${h} health.`,'good');act(0,0)}
+ p.pot--;sfx('milk');const h=Math.min(M()-p.hp,Math.round((10+M()*.4)*(1+st('potion')/100)));p.hp+=h;msg(`Feline good! The milk restores ${h} health.`,'good');act(0,0)}
 function meow(){if(!R||R.over)return;if(R.cd)return msg(`Your throat needs a rest. Meow again in ${R.cd} turns.`),render();
- const near=R.mons.filter(m=>Math.abs(m.x-R.p.x)+Math.abs(m.y-R.p.y)<=3&&R.vis.has(m.y*W+m.x));const sc=2+sk('loud')+st('scare');near.forEach(m=>{m.stun=sc;m.aw=1});R.cd=Math.max(3,13-3*sk('loud')-st('mcd'));
+ const near=R.mons.filter(m=>Math.abs(m.x-R.p.x)+Math.abs(m.y-R.p.y)<=3&&R.vis.has(m.y*W+m.x));sfx('meow');const sc=2+sk('loud')+st('scare');near.forEach(m=>{m.stun=sc;m.aw=1});R.cd=Math.max(3,13-3*sk('loud')-st('mcd'));
  msg(near.length?`MEOOOW!!! ${near.length>1?near.length+' enemies freeze':cap(nm(near[0]))+' freezes'} in fear for ${sc} turns.`:pick(['MEOW! Nobody is around to hear it. A-mew-sing.','Meow? Only your echo meows back.']),'good');act(0,0)}
 function ember(){if(!R||R.over)return;if(!R.p.emb)return msg('No yarn balls left. You\'ll have to claw your way out.','bad'),render();stopTravel();PN='yarn';const sv=R.p.bag.reduce((s,it)=>s+worth(it),0),o=$('ov');
  o.innerHTML=`<div class="card"><h2>Tug the yarn ball?</h2><p>Escape to Kitty Camp with ${R.gold} fish and a bag worth ${sv} fish.</p><p class="mut">You have ${R.p.emb} yarn ball${R.p.emb>1?'s':''}. Enter escapes, Esc keeps exploring.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="main" id="yy">Escape to camp</button><button id="yn">Keep exploring</button></div></div>`;
  o.hidden=false;$('yy').onclick=()=>{PN=0;R.p.emb--;end('esc')};$('yn').onclick=closePanel;$('yy').focus()}
-function end(kind,by){stopTravel();R.over=1;PN=0;R.onSt=0;const sv=R.p.bag.reduce((s,it)=>s+worth(it),0),an=a=>a.map(x=>AR[x].n).join(', ');let bank=R.gold+sv,t,d,ex='';
+function end(kind,by){stopTravel();R.over=1;sfx(kind=='dead'?'dead':kind=='win'?'art':'yarn');PN=0;R.onSt=0;const sv=R.p.bag.reduce((s,it)=>s+worth(it),0),an=a=>a.map(x=>AR[x].n).join(', ');let bank=R.gold+sv,t,d,ex='';
  if(kind=='dead'){bank=Math.floor(R.gold*.2);t=`Cat-astrophe on floor ${R.fl}`;
   d=`${cap(by)} got you. Luckily, cats have nine lives. Rescuers salvaged ${bank} of your ${R.gold} fish, but your gear is lost. Your artifacts are safe.`}
  else{
@@ -526,7 +527,7 @@ function panelOpen(html,focus,id){const o=$('ov'),old=PN==id&&o.querySelector('.
 function shopPanel(focus){
  panelOpen(`<div class="card"><div class="hd"><h2>Old Tom's fish stall</h2><button id="cx">Close</button></div><p class="mut">"Best upgrades this side of the litter box." Fish stash: <b style="color:var(--gold)">${S.bank}</b></p>
  <div class="ups">${UP.map(u=>{const lv=S.up[u.id]||0,mx=u.max&&lv>=u.max,c=cost(u);return`<div class="up"><div><b>${u.n}</b> <small>${u.d} · owned ${lv}${u.max?' of '+u.max:''}</small></div><button data-u="${u.id}" ${mx||S.bank<c?'disabled':''}>${mx?'Maxed':c+' fish'}</button></div>`}).join('')}</div></div>`,focus,'shop');
- $('ov').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UP.find(x=>x.id==b.dataset.u),c=cost(u);if(S.bank<c)return;S.bank-=c;S.up[u.id]=(S.up[u.id]||0)+1;save();shopPanel(`[data-u="${u.id}"]`)})}
+ $('ov').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UP.find(x=>x.id==b.dataset.u),c=cost(u);if(S.bank<c)return;S.bank-=c;S.up[u.id]=(S.up[u.id]||0)+1;save();sfx('buy');shopPanel(`[data-u="${u.id}"]`)})}
 function trophyPanel(focus){
  const row=id=>{const a=AR[id],on=S.eqa.includes(id);return`<div class="up"><div><img alt="" src="${pic('a_'+id)}"> <b class="pink">${a.n}</b> <small>Rank ${rk(id)} · ${a.d}</small></div><button data-a="${id}" ${on?'class="main"':''}>${on?'Starting with':'Start with'}</button></div>`};
  panelOpen(`<div class="card"><div class="hd"><h2>Trophy windowsill</h2><button id="cx">Close</button></div><p class="mut">Artifacts ${S.arts.length} of ${ARTS.length}. Pick which ones you start each dive wearing, one per gear slot. Artifacts are yours forever, even if you get caught. Upgrade them at the scratching post.</p>
@@ -537,14 +538,15 @@ function postPanel(focus){
  const row=id=>{const a=AR[id],r=rk(id),mx=r>=AMAX,c=acost(id),nx=astats(id,r+1),cu=astats(id);return`<div class="up"><div><img alt="" src="${pic('a_'+id)}"> <b class="pink">${a.n}</b> <small>${cap(SN[a.sl])} · rank ${r} of ${AMAX} · ${a.d}</small><small>Now: ${sl(cu)}</small>${mx?'':`<small>Next: ${Object.keys(nx).filter(k=>LBL[k]&&nx[k]!=(cu[k]||0)).map(k=>`${LBL[k]} <b class="pos">${nx[k]}</b>`).join(' · ')||'stronger soon'}</small>`}</div><button data-p="${id}" ${mx||S.bank<c?'disabled':''}>${mx?'Maxed':c+' fish'}</button></div>`};
  panelOpen(`<div class="card"><div class="hd"><h2>Scratching post</h2><button id="cx">Close</button></div><p class="mut">"Sharpen your treasures!" Spend fish to raise an artifact's rank, up to ${AMAX}. Fish stash: <b style="color:var(--gold)">${S.bank}</b></p>
  ${S.arts.length?`<div class="ups">${S.arts.slice().sort((a,b)=>SLOTS.indexOf(AR[a].sl)-SLOTS.indexOf(AR[b].sl)).map(row).join('')}</div>`:'<p>You have no artifacts to sharpen yet. Find them in chests in the Cat-acombs.</p>'}</div>`,focus,'post');
- $('ov').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.p,c=acost(id);if(S.bank<c||rk(id)>=AMAX)return;S.bank-=c;S.rk[id]=rk(id)+1;save();$('bk').textContent=S.bank;postPanel(`[data-p="${id}"]`)})}
+ $('ov').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.p,c=acost(id);if(S.bank<c||rk(id)>=AMAX)return;S.bank-=c;S.rk[id]=rk(id)+1;save();sfx('buy');$('bk').textContent=S.bank;postPanel(`[data-p="${id}"]`)})}
 function noticePanel(){
  panelOpen(`<div class="card"><div class="hd"><h2>Notice board</h2><button id="cx">Close</button></div>
  <h3>Records</h3><p>Save slot ${SLOT} · Fish stash: <b style="color:var(--gold)">${S.bank}</b> · Deepest floor: ${S.best||'none yet'} · Artifacts: ${S.arts.length} of ${ARTS.length} · Red Dots caught: ${S.wins||0}</p>
  <h3>How to play</h3><p>Each run starts on floor 1 with fresh gear. Walk into foes to scratch them, or click a tile to walk there. Monsters drop only fish; everything else hides in wooden, silver and golden chests. Glowing elite monsters are tougher and drop a shiny chest.</p>
  <p>Gear goes into your 30-slot bag (I). Double-click to equip, hold Q and click to quick sell. Matching Alley Cat, House Cat or Lucky Cat pieces give set bonuses. Artifacts are special gear you keep forever, even if you get caught; pick your starting ones at the trophy windowsill and upgrade them at the scratching post. Each level gives a skill point (K); the tree resets every run.</p>
  <p>Step on the stairs and press Enter to go deeper. Bosses guard floors 10 and 20, and the Vacuum King guards the Legendary Red Dot on floor 30. Tug a yarn ball (E) to escape and bank your fish. If you get caught, you keep only a fifth of your fish and lose your gear, but never your artifacts.</p>
- <h3>Controls</h3><p>Arrows or WASD move, or click a tile. P drinks milk, R rests, 1 meows, I opens the bag, K opens skills, M opens the map, E tugs a yarn ball, Enter takes the stairs, C or Esc closes windows.</p>${matchMedia('(pointer:coarse)').matches?`<h3>Touch screen</h3><p>The on-screen arrow pad is ${document.body.classList.contains('nopad')?'hidden':'shown'}. You can always tap a tile to walk there.</p><button id="padt">${document.body.classList.contains('nopad')?'Show':'Hide'} arrow pad</button>`:''}</div>`,null,'notice');
+ <h3>Controls</h3><p>Arrows or WASD move, or click a tile. P drinks milk, R rests, 1 meows, I opens the bag, K opens skills, M opens the map, E tugs a yarn ball, Enter takes the stairs, C or Esc closes windows.</p><h3>Sound</h3><p><label>Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="${VOL}"></label></p>${matchMedia('(pointer:coarse)').matches?`<h3>Touch screen</h3><p>The on-screen arrow pad is ${document.body.classList.contains('nopad')?'hidden':'shown'}. You can always tap a tile to walk there.</p><button id="padt">${document.body.classList.contains('nopad')?'Show':'Hide'} arrow pad</button>`:''}</div>`,null,'notice');
+ $('vol').oninput=e=>{VOL=+e.target.value;MUTE=0;try{localStorage.setItem('lanternkitty-vol',VOL);localStorage.setItem('lanternkitty-mute','')}catch(x){}sndUI()};$('vol').onchange=()=>{actx();sfx('meow')};
  if($('padt'))$('padt').onclick=()=>{const h=document.body.classList.toggle('nopad');try{localStorage.setItem('lanternkitty-nopad',h?'1':'')}catch(e){}fit();noticePanel()}}
 function slots(del){const o=$('ov');R=null;draw();
  o.innerHTML=`<div class="card"><h2>Choose a save slot</h2><p class="mut">Saves live in this browser on this device.</p><div class="slots">${[1,2,3].map(n=>{const d=rd(SKEY(n));return`<div class="up"><div><b>Slot ${n}</b><small>${d?`${d.bank||0} fish · deepest floor ${d.best||'none'} · ${(d.arts||[]).length} artifacts${d.wins?' · '+d.wins+' Red Dots':''}`:'Empty'}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap">${d?`<button data-x="${n}">${del==n?'Really delete?':'Delete'}</button>`:''}<button class="main" data-s="${n}">${d?'Play':'New game'}</button></div></div>`}).join('')}</div></div>`;
@@ -612,6 +614,33 @@ function goTo(tx,ty){stopTravel();if(!R||R.over)return;const p=R.p;if(tx==p.x&&t
   if(Math.abs(nx-p.x)+Math.abs(ny-p.y)!=1)return stopTravel();act(nx-p.x,ny-p.y);
   if(R.over||R.fl!=f||R.ev||p.hp<hp||seenMons()>m0||((p.x!=nx||p.y!=ny)&&!monAt(nx,ny)))stopTravel()};
  trav=setInterval(step,90);step()}
+let AC=null,VOL=.6,MUTE=0;try{const v=localStorage.getItem('lanternkitty-vol');if(v!==null)VOL=+v;MUTE=localStorage.getItem('lanternkitty-mute')=='1'}catch(e){}
+const actx=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=0}}if(AC&&AC.state=='suspended')AC.resume();return AC};
+function tone(f,d,ty='square',v=.3,f2=0,dl=0){const a=AC;if(!a||MUTE||!VOL)return;const t=a.currentTime+dl,o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+ g.gain.setValueAtTime(v*VOL*.5,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,v=.3,hp=800,dl=0){const a=AC;if(!a||MUTE||!VOL)return;const t=a.currentTime+dl,n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);
+ const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.value=v*VOL*.5;s.connect(f).connect(g).connect(a.destination);s.start(t)}
+const meowS=(p=1,dl=0,v=.25)=>{tone(520*p,.09,'triangle',v,780*p,dl);tone(780*p,.22,'triangle',v,430*p,dl+.09)};
+const SFX={swipe:()=>noise(.07,.35,2500),crit:()=>{noise(.1,.5,1200);tone(880,.12,'square',.2,1320)},hurt:()=>{tone(220,.15,'sawtooth',.3,110);noise(.06,.25,400)},
+ dodge:()=>tone(900,.08,'sine',.2,1500),kill:()=>[523,659,784].forEach((f,i)=>tone(f,.1,'square',.18,0,i*.06)),meow:()=>meowS(1),
+ milk:()=>[0,.12,.24].forEach(d=>tone(300,.06,'sine',.3,200,d)),chest0:()=>{tone(140,.18,'sawtooth',.2,90);noise(.05,.15,600,.12)},
+ chest1:()=>{tone(160,.15,'sawtooth',.18,100);[880,1175].forEach((f,i)=>tone(f,.12,'triangle',.2,0,.15+i*.07))},chest2:()=>{tone(160,.15,'sawtooth',.18,100);[784,988,1175,1568].forEach((f,i)=>tone(f,.14,'triangle',.22,0,.15+i*.07))},
+ art:()=>[1047,1319,1568,2093,1568,2093].forEach((f,i)=>tone(f,.16,'square',.15,0,i*.08)),lvl:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.14,'square',.18,0,i*.08)),
+ stairs:()=>[0,.12,.24].forEach((d,i)=>tone(330-i*60,.07,'triangle',.3,0,d)),boss:()=>{tone(70,.9,'sawtooth',.35,40);noise(.6,.2,100,.1)},
+ dead:()=>[392,330,262,196].forEach((f,i)=>tone(f,.25,'triangle',.25,0,i*.18)),yarn:()=>tone(400,.5,'sine',.25,1600),buy:()=>[1175,1568].forEach((f,i)=>tone(f,.09,'square',.15,0,i*.06))};
+const sfx=k=>{try{if(AC)SFX[k]()}catch(e){}};
+const unlock=()=>{actx()};addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);
+function sndUI(){const b=$('snd');if(b)b.textContent=MUTE||!VOL?'Sound off':'Sound on'}
+let PARTY=null;const PCOL=['#f39a3d','#2a2233','#f4f0e8','#9a9aa8','#d9905a','#c9c2d6'];
+function party(lv){const t=performance.now(),n=12,ks=[];for(let i=0;i<n;i++){const side=i%4,u=(i/4|0)/3+.12+Math.random()*.1;ks.push({side,u,c:i%PCOL.length,d:Math.random()*.5,b:Math.random()*.9})}
+ PARTY={t,lv,ks};animEnd=Math.max(animEnd,t+1700);sfx('lvl');ks.forEach(k=>{try{if(AC)meowS(.8+Math.random()*.7,.25+k.b,.12)}catch(e){}})}
+function drawParty(){if(!PARTY)return;const e=(performance.now()-PARTY.t)/1000;if(e>1.6){PARTY=null;return}const Wd=cv.width,Hd=cv.height,al=e>1.2?(1.6-e)/.4:1;ctx.save();ctx.globalAlpha=Math.max(0,al);
+ for(const k of PARTY.ks){if(e<k.d)continue;const q=Math.min(1,(e-k.d)/.15),hop=Math.abs(Math.sin((e-k.d)*9))*5,S=T+4;
+  let x,y;if(k.side==0){x=k.u*Wd;y=Hd-S*q}else if(k.side==1){x=k.u*Wd;y=-S+S*q+2}else if(k.side==2){x=-S+S*q+2;y=k.u*Hd}else{x=Wd-S*q;y=k.u*Hd}
+  ctx.drawImage(IMG['pk'+k.c],Math.round(x),Math.round(y-hop),S,S);
+  if(e>k.d+.25+k.b*.6&&e<k.d+1.1+k.b*.6){ctx.font='bold 7px monospace';const bx=Math.round(Math.min(Wd-34,Math.max(2,x-6))),by=Math.round(k.side==1?y+S+2:Math.max(2,y-12));ctx.fillStyle='#fff';ctx.fillRect(bx,by,32,10);ctx.fillStyle='#1a1024';ctx.fillText('MEOW!',bx+3,by+8)}}
+ const sc=Math.min(1,e/.2);ctx.font=`bold ${Math.round(14*sc)+1}px KDig, "Pixelify Sans", monospace`;ctx.textAlign='center';const tx='LEVEL UP! Level '+PARTY.lv,w=ctx.measureText(tx).width+16;
+ ctx.fillStyle='rgba(26,16,36,.85)';ctx.fillRect(Wd/2-w/2,Hd*.3-14,w,22);ctx.fillStyle='#ffd23f';ctx.fillText(tx,Wd/2,Hd*.3+2);ctx.textAlign='left';ctx.restore()}
 const AD=85;let bobT=-1,animEnd=0;const now=()=>performance.now();
 function anim(e,dflt=1){const t=now();if(e._lx===undefined){e._lx=e.x;e._ly=e.y;e.ax=e.x;e.ay=e.y;e._t=0;e.f=dflt}
  if(e._lx!==e.x||e._ly!==e.y){const d=Math.abs(e.x-e._lx)+Math.abs(e.y-e._ly);if(e.x!=e._lx)e.f=e.x>e._lx?1:-1;e.ax=d==1?e._lx:e.x;e.ay=d==1?e._ly:e.y;e._t=d==1?t:0;e._lx=e.x;e._ly=e.y;animEnd=Math.max(animEnd,t+AD)}
@@ -634,7 +663,7 @@ function draw(){ctx.fillStyle='#0c0712';ctx.fillRect(0,0,cv.width,cv.height);if(
   if(mo.stun){ctx.fillStyle='#7fd6ff';ctx.fillRect(X+13,Y+1,2,4);ctx.fillRect(X+13,Y+6,2,2)}
   if(mo.hp<mo.mhp){ctx.fillStyle='#000';ctx.fillRect(X+1,Y+T-2,14,2);ctx.fillStyle='#ff5fa2';ctx.fillRect(X+1,Y+T-2,Math.ceil(14*mo.hp/mo.mhp),2)}}
  const px=Math.round((pa.x-ox)*T)-sx,py=Math.round((pa.y-oy)*T)-sy,g=ctx.createRadialGradient(px+14,py+10,1,px+14,py+10,22);g.addColorStop(0,'rgba(255,210,63,.35)');g.addColorStop(1,'rgba(255,210,63,0)');ctx.fillStyle=g;ctx.fillRect(px-16,py-16,T*3,T*3);
- spr(pa.mv&&p.steps%2?IMG.kitty2:IMG.kitty,px,py-pa.hop-(pa.mv?0:bob),p.f)}
+ spr(pa.mv&&p.steps%2?IMG.kitty2:IMG.kitty,px,py-pa.hop-(pa.mv?0:bob),p.f);drawParty()}
 function ui(){$('bk').textContent=S.bank;if(!R)return;const p=R.p;
  $('fl').textContent=`Floor ${R.fl} of ${LAST}`;$('lv').textContent=`Level ${p.lv}`;$('hpt').textContent=`${p.hp} / ${M()}`;$('hpb').style.width=100*p.hp/M()+'%';
  $('xpt').textContent=`${p.xp} / ${need(p.lv)}`;$('xpb').style.width=100*p.xp/need(p.lv)+'%';$('at').textContent=atk();$('df').textContent=def();$('gd').textContent=R.gold;
@@ -662,6 +691,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=
 addEventListener('keyup',e=>{if(e.key.toLowerCase()=='q'){qHeld=0;document.body.classList.remove('qs')}});addEventListener('blur',()=>{qHeld=0;document.body.classList.remove('qs')});
 document.fonts&&document.fonts.ready.then(()=>{CIMG=null;if(CAMP)drawCamp();else fit()});
 document.querySelectorAll('#pad button').forEach(b=>b.onclick=()=>{stopTravel();const d=b.dataset.d.split(',').map(Number);if(CAMP){if(d[0]||d[1])campMove(...d)}else act(...d,1)});
+$('snd').onclick=()=>{actx();MUTE=MUTE||!VOL?0:1;if(!VOL)VOL=.6;try{localStorage.setItem('lanternkitty-mute',MUTE?'1':'');localStorage.setItem('lanternkitty-vol',VOL)}catch(e){}sndUI();if(!MUTE)sfx('meow')};sndUI();
 $('bp').onclick=potion;$('be').onclick=ember;$('bm').onclick=meow;$('bb').onclick=()=>bag();$('bw').onclick=()=>{stopTravel();act(0,0,1)};$('spg').onclick=goDown;$('bs').onclick=skills;$('mm').onclick=map;$('bmp').onclick=map;$('stb').onclick=()=>{const k=R&&R.m.indexOf(2);if(k>=0)goTo(k%W,k/W|0)};
 cv.addEventListener('click',e=>{if(CAMP){const r=cv.getBoundingClientRect();return campGo(Math.floor((e.clientX-r.left)/r.width*24),Math.floor((e.clientY-r.top)/r.height*15))}if(!R||R.over)return;const r=cv.getBoundingClientRect(),p=R.p,ox=p.x-(VW>>1),oy=p.y-(VH>>1);
  goTo(Math.floor((e.clientX-r.left)/r.width*VW)+ox,Math.floor((e.clientY-r.top)/r.height*VH)+oy)});
