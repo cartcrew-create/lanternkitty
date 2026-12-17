@@ -613,9 +613,9 @@ function goTo(tx,ty){stopTravel();if(!R||R.over)return;const p=R.p;if(tx==p.x&&t
   if(R.over||R.fl!=f||R.ev||p.hp<hp||seenMons()>m0||((p.x!=nx||p.y!=ny)&&!monAt(nx,ny)))stopTravel()};
  trav=setInterval(step,90);step()}
 const AD=85;let bobT=-1,animEnd=0;const now=()=>performance.now();
-function anim(e,dflt=1){const t=now();if(e._lx===undefined){e._lx=e.x;e._ly=e.y;e.ax=e.x;e.ay=e.y;e.at=0;e.f=dflt}
- if(e._lx!==e.x||e._ly!==e.y){const d=Math.abs(e.x-e._lx)+Math.abs(e.y-e._ly);if(e.x!=e._lx)e.f=e.x>e._lx?1:-1;e.ax=d==1?e._lx:e.x;e.ay=d==1?e._ly:e.y;e.at=d==1?t:0;e._lx=e.x;e._ly=e.y;animEnd=Math.max(animEnd,t+AD)}
- const k=Math.min(1,(t-e.at)/AD);return{x:e.ax+(e.x-e.ax)*k,y:e.ay+(e.y-e.ay)*k,hop:k<1?Math.round(Math.sin(Math.PI*k)*3):0,mv:k<1}}
+function anim(e,dflt=1){const t=now();if(e._lx===undefined){e._lx=e.x;e._ly=e.y;e.ax=e.x;e.ay=e.y;e._t=0;e.f=dflt}
+ if(e._lx!==e.x||e._ly!==e.y){const d=Math.abs(e.x-e._lx)+Math.abs(e.y-e._ly);if(e.x!=e._lx)e.f=e.x>e._lx?1:-1;e.ax=d==1?e._lx:e.x;e.ay=d==1?e._ly:e.y;e._t=d==1?t:0;e._lx=e.x;e._ly=e.y;animEnd=Math.max(animEnd,t+AD)}
+ const k=Math.min(1,(t-e._t)/AD);return{x:e.ax+(e.x-e.ax)*k,y:e.ay+(e.y-e.ay)*k,hop:k<1?Math.round(Math.sin(Math.PI*k)*3):0,mv:k<1}}
 function spr(img,X,Y,f){if(f<0){ctx.save();ctx.translate(X+T,Y);ctx.scale(-1,1);ctx.drawImage(img,0,0,T,T);ctx.restore()}else ctx.drawImage(img,X,Y,T,T)}
 function loop(){const t=now(),b=Math.floor(t/420);if(t<animEnd+20||b!=bobT){bobT=b;if(CAMP)drawCamp();else if(R)draw()}requestAnimationFrame(loop)}
 function render(){draw();ui();if(R)drawMap($('mm'),3)}
